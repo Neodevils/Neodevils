@@ -30,6 +30,8 @@ let startTilt = 0;
 let moved = false;
 let zoomed = false;
 let laptopModel = null;
+let laptopFitCorners = null;
+let screenDisplay = null;
 let rotationVelocity = 0;
 let targetAngle = null;
 let lastMoveTime = 0;
@@ -53,221 +55,318 @@ function roundCanvasRect(context, x, y, width, height, radius) {
     context.closePath();
 }
 
-function createScreenTexture() {
+function drawAppleMark(ctx, x, y, size, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 100, size / 100);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(2, -31);
+    ctx.bezierCurveTo(-16, -46, -43, -35, -45, -5);
+    ctx.bezierCurveTo(-47, 27, -22, 52, -7, 52);
+    ctx.bezierCurveTo(-1, 52, 4, 49, 10, 49);
+    ctx.bezierCurveTo(16, 49, 21, 52, 27, 52);
+    ctx.bezierCurveTo(42, 52, 62, 27, 60, -5);
+    ctx.bezierCurveTo(58, -35, 31, -46, 15, -31);
+    ctx.bezierCurveTo(11, -27, 6, -27, 2, -31);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(24, -57, 18, 9, -0.62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+function createScreenDisplay() {
     const screen = document.createElement('canvas');
     screen.width = 1024;
     screen.height = 640;
     const ctx = screen.getContext('2d');
-
-    ctx.fillStyle = '#07080d';
-    ctx.fillRect(0, 0, 1024, 640);
-
-    const glow = ctx.createRadialGradient(260, 80, 0, 260, 80, 520);
-    glow.addColorStop(0, 'rgba(95, 72, 255, 0.24)');
-    glow.addColorStop(0.45, 'rgba(36, 120, 255, 0.08)');
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 1024, 640);
-
-    ctx.fillStyle = '#ff5f57';
-    ctx.beginPath();
-    ctx.arc(34, 28, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#febc2e';
-    ctx.beginPath();
-    ctx.arc(54, 28, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#28c840';
-    ctx.beginPath();
-    ctx.arc(74, 28, 6, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#f7f7f8';
-    ctx.font = '700 112px Inter, Arial, sans-serif';
-    ctx.fillText('neo', 58, 158);
-    ctx.fillStyle = '#8f929d';
-    ctx.font = '500 19px Inter, Arial, sans-serif';
-    ctx.fillText('Design. Build. Iterate.', 62, 194);
-
-    ctx.fillStyle = '#a5a8b2';
-    ctx.font = '500 14px Inter, Arial, sans-serif';
-    ctx.fillText('Projects', 285, 48);
-    ctx.fillStyle = '#777b86';
-    ctx.fillText('About', 357, 48);
-    ctx.fillText('Contact', 424, 48);
-    ctx.fillStyle = '#7c5cff';
-    ctx.fillRect(285, 56, 48, 3);
-
-    const cards = [
-        ['#312e81', '#a78bfa', 'Dungeon Blitz R', 'game system'],
-        ['#7c2d12', '#fb923c', 'neo-ui', 'component registry'],
-        ['#064e3b', '#34d399', 'mini-interactions', 'edge demos'],
-        ['#1e3a8a', '#60a5fa', 'Kaeru', 'Discord operations'],
-    ];
-    cards.forEach(([dark, light, title, subtitle], index) => {
-        const col = index % 2;
-        const row = Math.floor(index / 2);
-        const x = 58 + col * 236;
-        const y = 226 + row * 142;
-        const w = 214;
-        const h = 122;
-        roundCanvasRect(ctx, x, y, w, h, 15);
-        const gradient = ctx.createLinearGradient(x, y, x + w, y + h);
-        gradient.addColorStop(0, dark);
-        gradient.addColorStop(1, '#090a10');
-        ctx.fillStyle = gradient;
-        ctx.fill();
-        ctx.fillStyle = light;
-        ctx.globalAlpha = 0.72;
-        ctx.beginPath();
-        ctx.arc(x + 78 + col * 28, y + 42, 32 + row * 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(5,6,10,0.72)';
-        ctx.fillRect(x, y + 76, w, 46);
-        ctx.fillStyle = '#f5f6f8';
-        ctx.font = '600 15px Inter, Arial, sans-serif';
-        ctx.fillText(title, x + 14, y + 96);
-        ctx.fillStyle = '#898e99';
-        ctx.font = '400 11px Inter, Arial, sans-serif';
-        ctx.fillText(subtitle, x + 14, y + 112);
-        ctx.strokeStyle = '#b8bbc4';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x + 184, y + 95);
-        ctx.lineTo(x + 196, y + 95);
-        ctx.moveTo(x + 191, y + 89);
-        ctx.lineTo(x + 197, y + 95);
-        ctx.lineTo(x + 191, y + 101);
-        ctx.stroke();
-    });
-
-    roundCanvasRect(ctx, 560, 54, 360, 532, 20);
-    ctx.fillStyle = 'rgba(20, 22, 32, 0.94)';
-    ctx.fill();
-    ctx.fillStyle = '#262a38';
-    roundCanvasRect(ctx, 580, 74, 320, 42, 12);
-    ctx.fill();
-    ctx.fillStyle = '#c8cbd4';
-    ctx.font = '600 14px Inter, Arial, sans-serif';
-    ctx.fillText('General', 610, 100);
-
-    const messages = [
-        ['#7c5cff', 'Nova', 'This looks great!'],
-        ['#31c96d', 'Rex', 'Love the direction.'],
-        ['#4f8cff', 'Orbit', 'Any thoughts on the palette?'],
-        ['#ff4f9a', 'Nova', 'Ship the interactive version.'],
-    ];
-    messages.forEach(([color, name, text], index) => {
-        const y = 142 + index * 69;
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(606, y, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f2f3f7';
-        ctx.font = '600 13px Inter, Arial, sans-serif';
-        ctx.fillText(name, 634, y - 2);
-        ctx.fillStyle = '#878d9c';
-        ctx.font = '400 12px Inter, Arial, sans-serif';
-        ctx.fillText(text, 634, y + 17);
-    });
-
-    roundCanvasRect(ctx, 580, 414, 320, 44, 13);
-    ctx.fillStyle = '#262a38';
-    ctx.fill();
-    ctx.fillStyle = '#777f90';
-    ctx.font = '400 13px Inter, Arial, sans-serif';
-    ctx.fillText('Type a message...', 610, 442);
-
-    roundCanvasRect(ctx, 580, 476, 320, 88, 12);
-    ctx.fillStyle = '#10131d';
-    ctx.fill();
-    ctx.font = '500 12px ui-monospace, SFMono-Regular, Consolas, monospace';
-    ctx.fillStyle = '#ff7bc6';
-    ctx.fillText('export function', 604, 503);
-    ctx.fillStyle = '#ffd166';
-    ctx.fillText(' createNeo', 702, 503);
-    ctx.fillStyle = '#dce2f0';
-    ctx.fillText('() {', 782, 503);
-    ctx.fillStyle = '#8be9fd';
-    ctx.fillText('return { games, discord, design }', 604, 526);
-    ctx.fillStyle = '#dce2f0';
-    ctx.fillText('}', 604, 549);
-
     const texture = new THREE.CanvasTexture(screen);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
+    const startedAt = performance.now();
+    const memoji = new Image();
+    memoji.src = './public/assets/images/memoji.webp';
+    let lastFrame = -1;
+
+    function rounded(widthX, widthY, width, height, radius) {
+        roundCanvasRect(ctx, widthX, widthY, width, height, radius);
+    }
+
+    function drawBoot(elapsed) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, 1024, 640);
+        const alpha = clamp(elapsed / 0.45, 0, 1);
+        ctx.globalAlpha = alpha;
+        drawAppleMark(ctx, 512, 292, 104, '#f4f4f4');
+        if (elapsed > 1.05) {
+            const progress = clamp((elapsed - 1.05) / 5.0, 0, 1);
+            rounded(392, 408, 240, 7, 4);
+            ctx.fillStyle = 'rgba(255,255,255,0.24)';
+            ctx.fill();
+            rounded(392, 408, 240 * progress, 7, 4);
+            ctx.fillStyle = '#f4f4f4';
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function drawLock(elapsed) {
+        const wallpaper = ctx.createLinearGradient(0, 0, 1024, 640);
+        wallpaper.addColorStop(0, '#191a22');
+        wallpaper.addColorStop(0.45, '#252a3e');
+        wallpaper.addColorStop(1, '#111217');
+        ctx.fillStyle = wallpaper;
+        ctx.fillRect(0, 0, 1024, 640);
+
+        const glowA = ctx.createRadialGradient(260, 120, 0, 260, 120, 430);
+        glowA.addColorStop(0, 'rgba(112,98,255,0.34)');
+        glowA.addColorStop(1, 'rgba(112,98,255,0)');
+        ctx.fillStyle = glowA;
+        ctx.fillRect(0, 0, 1024, 640);
+        const glowB = ctx.createRadialGradient(790, 450, 0, 790, 450, 390);
+        glowB.addColorStop(0, 'rgba(52,154,255,0.25)');
+        glowB.addColorStop(1, 'rgba(52,154,255,0)');
+        ctx.fillStyle = glowB;
+        ctx.fillRect(0, 0, 1024, 640);
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(0, 0, 1024, 640);
+
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: false });
+        const date = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        ctx.font = '500 27px Inter, Arial, sans-serif';
+        ctx.fillText(date, 512, 78);
+        ctx.fillStyle = '#f5f5f7';
+        ctx.font = '200 112px Inter, Arial, sans-serif';
+        ctx.fillText(time, 512, 178);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(512, 326, 58, 0, Math.PI * 2);
+        ctx.clip();
+        if (memoji.complete && memoji.naturalWidth) {
+            ctx.drawImage(memoji, 454, 268, 116, 116);
+        } else {
+            const avatar = ctx.createLinearGradient(454, 268, 570, 384);
+            avatar.addColorStop(0, '#f4f4f5');
+            avatar.addColorStop(1, '#a7adbb');
+            ctx.fillStyle = avatar;
+            ctx.fillRect(454, 268, 116, 116);
+            ctx.fillStyle = '#252a33';
+            ctx.font = '650 52px Inter, Arial, sans-serif';
+            ctx.fillText('N', 512, 345);
+        }
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = '500 22px Inter, Arial, sans-serif';
+        ctx.fillText('Neo', 512, 421);
+
+        const pulse = 0.82 + Math.sin(elapsed * 2.2) * 0.05;
+        rounded(382, 454, 260, 42, 21);
+        ctx.fillStyle = `rgba(238,240,246,${pulse})`;
+        ctx.fill();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(70,72,82,0.72)';
+        ctx.font = '400 17px Inter, Arial, sans-serif';
+        ctx.fillText('Enter Password', 412, 481);
+        ctx.beginPath();
+        ctx.arc(616, 475, 14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(80,83,94,0.2)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(65,67,76,0.76)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(610, 475);
+        ctx.lineTo(620, 475);
+        ctx.moveTo(617, 470);
+        ctx.lineTo(622, 475);
+        ctx.lineTo(617, 480);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.font = '400 13px Inter, Arial, sans-serif';
+        ctx.fillText('Touch ID or enter password', 512, 574);
+        ctx.textAlign = 'left';
+    }
+
+    function draw(now) {
+        const elapsed = (now - startedAt) / 1000;
+        if (elapsed < 7.2) {
+            drawBoot(elapsed);
+            return;
+        }
+        if (elapsed < 7.8) {
+            drawLock(elapsed);
+            ctx.fillStyle = `rgba(0,0,0,${1 - ((elapsed - 7.2) / 0.6)})`;
+            ctx.fillRect(0, 0, 1024, 640);
+            return;
+        }
+        drawLock(elapsed);
+    }
+
+    return {
+        texture,
+        update(now) {
+            const frame = Math.floor(now / 66);
+            if (frame === lastFrame) return;
+            lastFrame = frame;
+            draw(now);
+            texture.needsUpdate = true;
+        },
+    };
+}
+
+function createStickerTexture(src, aspect = 1, border = 16, solidBacking = false) {
+    const canvas = document.createElement('canvas');
+    canvas.width = aspect >= 1 ? 512 : Math.round(512 * aspect);
+    canvas.height = aspect >= 1 ? Math.round(512 / aspect) : 512;
+    const ctx = canvas.getContext('2d');
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+
+    const image = new Image();
+    image.onload = () => {
+        const pad = Math.round(Math.min(canvas.width, canvas.height) * 0.14);
+        const scale = Math.min(
+            (canvas.width - pad * 2) / image.naturalWidth,
+            (canvas.height - pad * 2) / image.naturalHeight
+        );
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        const x = (canvas.width - width) / 2;
+        const y = (canvas.height - height) / 2;
+
+        const silhouette = document.createElement('canvas');
+        silhouette.width = canvas.width;
+        silhouette.height = canvas.height;
+        const silhouetteCtx = silhouette.getContext('2d');
+        silhouetteCtx.drawImage(image, x, y, width, height);
+        silhouetteCtx.globalCompositeOperation = 'source-in';
+        silhouetteCtx.fillStyle = '#f7f4ec';
+        silhouetteCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (solidBacking) {
+            roundCanvasRect(ctx, border * 0.7, border * 0.7, canvas.width - border * 1.4, canvas.height - border * 1.4, Math.min(canvas.width, canvas.height) * 0.16);
+            ctx.fillStyle = '#f7f4ec';
+            ctx.fill();
+        } else {
+            for (let step = 0; step < 24; step += 1) {
+                const theta = (step / 24) * Math.PI * 2;
+                ctx.drawImage(silhouette, Math.cos(theta) * border, Math.sin(theta) * border);
+            }
+            ctx.drawImage(silhouette, 0, 0);
+        }
+        ctx.drawImage(image, x, y, width, height);
+        texture.needsUpdate = true;
+    };
+    image.src = src;
     return texture;
 }
 
-function createDecalTexture(type) {
+function createHorizontalTextureDecal(width, depth, texture) {
+    const decal = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, depth),
+        new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            toneMapped: false,
+        })
+    );
+    decal.rotation.x = -Math.PI / 2;
+    decal.renderOrder = 5;
+    return decal;
+}
+
+function createRoundedHorizontalPlane(width, depth, radius, material) {
+    const x = -width / 2;
+    const y = -depth / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(x + radius, y);
+    shape.lineTo(x + width - radius, y);
+    shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+    shape.lineTo(x + width, y + depth - radius);
+    shape.quadraticCurveTo(x + width, y + depth, x + width - radius, y + depth);
+    shape.lineTo(x + radius, y + depth);
+    shape.quadraticCurveTo(x, y + depth, x, y + depth - radius);
+    shape.lineTo(x, y + radius);
+    shape.quadraticCurveTo(x, y, x + radius, y);
+    const geometry = new THREE.ShapeGeometry(shape, 12);
+    geometry.rotateX(-Math.PI / 2);
+    return new THREE.Mesh(geometry, material);
+}
+
+function addDeckPanel(group, width, depth, x, z, material) {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(width, 0.0012, depth), material);
+    panel.position.set(x, 0.0129, z);
+    panel.receiveShadow = true;
+    group.add(panel);
+    return panel;
+}
+
+function addMacbookAirFinish(laptop) {
+    const aluminum = new THREE.MeshStandardMaterial({ color: 0xdde0e4, roughness: 0.46, metalness: 0.12 });
+    const trackpadMaterial = new THREE.MeshStandardMaterial({ color: 0xb8bdc4, roughness: 0.42, metalness: 0.32 });
+    const finish = new THREE.Group();
+
+    addDeckPanel(finish, 0.302, 0.07, 0, 0.073, aluminum);
+    addDeckPanel(finish, 0.04, 0.12, -0.136, -0.035, aluminum);
+    addDeckPanel(finish, 0.04, 0.12, 0.136, -0.035, aluminum);
+    addDeckPanel(finish, 0.302, 0.022, 0, -0.102, aluminum);
+
+    const leftEdge = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.012, 0.216), aluminum);
+    leftEdge.position.set(-0.156, 0.0055, -0.001);
+    finish.add(leftEdge);
+    const rightEdge = leftEdge.clone();
+    rightEdge.position.x = 0.156;
+    finish.add(rightEdge);
+    const frontEdge = new THREE.Mesh(new THREE.BoxGeometry(0.306, 0.011, 0.006), aluminum);
+    frontEdge.position.set(0, 0.0055, 0.110);
+    finish.add(frontEdge);
+
+    const trackpad = createRoundedHorizontalPlane(0.095, 0.055, 0.007, trackpadMaterial);
+    trackpad.position.set(0, 0.01365, 0.072);
+    trackpad.renderOrder = 3;
+    finish.add(trackpad);
+
+    laptop.add(finish);
+}
+
+function createDecalTexture() {
     const canvas = document.createElement('canvas');
-    canvas.width = type === 'social' ? 256 : 512;
+    canvas.width = 512;
     canvas.height = 256;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (type === 'kit') {
-        roundCanvasRect(ctx, 18, 38, 476, 180, 28);
-        ctx.fillStyle = '#111216';
-        ctx.fill();
-        ctx.strokeStyle = '#ff7a1a';
-        ctx.lineWidth = 10;
-        ctx.stroke();
-        ctx.fillStyle = '#ff7a1a';
-        ctx.beginPath();
-        ctx.moveTo(276, 66);
-        ctx.lineTo(228, 136);
-        ctx.lineTo(267, 136);
-        ctx.lineTo(238, 194);
-        ctx.lineTo(304, 112);
-        ctx.lineTo(264, 112);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#f4f4ef';
-        ctx.font = '800 54px Inter, Arial, sans-serif';
-        ctx.fillText('PROJECT', 48, 122);
-        ctx.fillText('KIT', 48, 180);
-        ctx.fillStyle = '#92969f';
-        ctx.font = '600 18px Inter, Arial, sans-serif';
-        ctx.fillText('GAMES · CODE · DESIGN', 164, 194);
-    } else if (type === 'social') {
-        roundCanvasRect(ctx, 28, 42, 200, 172, 46);
-        ctx.fillStyle = '#101114';
-        ctx.fill();
-        ctx.fillStyle = '#f4f1e8';
-        ctx.font = '800 54px Inter, Arial, sans-serif';
-        ctx.fillText('social', 48, 145);
-        ctx.fillStyle = '#ff6b2d';
-        ctx.beginPath();
-        ctx.arc(188, 91, 10, 0, Math.PI * 2);
-        ctx.fill();
-    } else if (type === 'lid') {
-        roundCanvasRect(ctx, 44, 48, 424, 160, 34);
-        ctx.fillStyle = '#f2efe5';
-        ctx.fill();
-        ctx.fillStyle = '#111216';
-        ctx.font = '850 96px Inter, Arial, sans-serif';
-        ctx.fillText('neo', 92, 164);
-        ctx.fillStyle = '#ff6b2d';
-        ctx.beginPath();
-        ctx.arc(356, 104, 18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(17,18,22,0.58)';
-        ctx.font = '700 22px Inter, Arial, sans-serif';
-        ctx.fillText('MINESA', 306, 174);
-    } else {
-        roundCanvasRect(ctx, 32, 58, 448, 140, 24);
-        ctx.fillStyle = '#f4c620';
-        ctx.fill();
-        ctx.fillStyle = '#111';
-        ctx.font = '850 52px Inter, Arial, sans-serif';
-        ctx.fillText('BUILD', 66, 128);
-        ctx.fillText('NOTES', 238, 128);
-        ctx.fillStyle = 'rgba(0,0,0,0.58)';
-        ctx.font = '700 20px Inter, Arial, sans-serif';
-        ctx.fillText('process / decisions', 68, 170);
-    }
+    roundCanvasRect(ctx, 18, 38, 476, 180, 28);
+    ctx.fillStyle = '#111216';
+    ctx.fill();
+    ctx.strokeStyle = '#ff7a1a';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    ctx.fillStyle = '#ff7a1a';
+    ctx.beginPath();
+    ctx.moveTo(396, 66);
+    ctx.lineTo(348, 136);
+    ctx.lineTo(387, 136);
+    ctx.lineTo(358, 194);
+    ctx.lineTo(424, 112);
+    ctx.lineTo(384, 112);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f4f4ef';
+    ctx.font = '800 72px Inter, Arial, sans-serif';
+    ctx.fillText('PROJECTS', 42, 154);
+    ctx.fillStyle = '#92969f';
+    ctx.font = '600 18px Inter, Arial, sans-serif';
+    ctx.fillText('GAMES · CODE · DESIGN', 46, 194);
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -292,12 +391,8 @@ function createGroundShadowTexture() {
     return texture;
 }
 
-function createHorizontalDecal(width, depth, type) {
-    const texture = createDecalTexture(type);
-    if (type === 'lid') {
-        texture.center.set(0.5, 0.5);
-        texture.rotation = Math.PI;
-    }
+function createHorizontalDecal(width, depth) {
+    const texture = createDecalTexture();
     const decal = new THREE.Mesh(
         new THREE.PlaneGeometry(width, depth),
         new THREE.MeshBasicMaterial({
@@ -311,27 +406,108 @@ function createHorizontalDecal(width, depth, type) {
     return decal;
 }
 
-function addLaptopDecals(laptop) {
-    const kit = createHorizontalDecal(0.071, 0.035, 'kit');
-    kit.position.set(-0.079, 0.01335, 0.071);
-    laptop.add(kit);
+function addLaptopAccessories(laptop) {
+    const metal = new THREE.MeshStandardMaterial({ color: 0xaeb4bc, roughness: 0.28, metalness: 0.82 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x101116, roughness: 0.52, metalness: 0.08 });
+    const orange = new THREE.MeshStandardMaterial({ color: 0xff6b2d, roughness: 0.38, metalness: 0.05 });
 
-    const social = createHorizontalDecal(0.041, 0.041, 'social');
-    social.position.set(0.098, 0.0134, 0.047);
-    laptop.add(social);
+    const usb = new THREE.Group();
+    const connector = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.0048, 0.012), metal);
+    connector.position.set(0.119, 0.005, 0.018);
+    usb.add(connector);
+    const usbBody = new THREE.Mesh(new THREE.BoxGeometry(0.037, 0.008, 0.018), rubber);
+    usbBody.position.set(0.16, 0.006, 0.018);
+    usb.add(usbBody);
+    const usbStripe = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.0084, 0.0184), orange);
+    usbStripe.position.set(0.147, 0.0061, 0.018);
+    usb.add(usbStripe);
+    laptop.add(usb);
 
-    const notes = createHorizontalDecal(0.044, 0.022, 'notes');
-    notes.position.set(0.121, 0.017, -0.061);
-    laptop.add(notes);
-
-    const shell = laptop.getObjectByName('lid_shell');
-    if (shell) {
-        const lidMark = createHorizontalDecal(0.62, 0.28, 'lid');
-        lidMark.position.set(0, 0.027, 0);
-        shell.add(lidMark);
+    const chain = new THREE.Group();
+    chain.position.set(0.173, 0.002, 0.03);
+    const linkMaterial = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.24, metalness: 0.9 });
+    for (let index = 0; index < 5; index += 1) {
+        const link = new THREE.Mesh(new THREE.TorusGeometry(0.0046, 0.00072, 8, 20), linkMaterial);
+        link.position.set(index % 2 ? 0.0012 : -0.0012, -index * 0.0062, index * 0.0006);
+        link.rotation.set(Math.PI / 2, index % 2 ? Math.PI / 2 : 0, 0.2 * index);
+        chain.add(link);
     }
 
-    return { kit, social, charm: notes };
+    const kaeruTexture = createStickerTexture('./public/assets/stickers/kaeru.png', 0.745, 13);
+    const charm = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.035, 0.047),
+        new THREE.MeshBasicMaterial({ map: kaeruTexture, transparent: true, toneMapped: false, side: THREE.DoubleSide })
+    );
+    charm.position.set(0, -0.045, 0.004);
+    charm.rotation.y = -0.18;
+    charm.renderOrder = 7;
+    chain.add(charm);
+    laptop.add(chain);
+
+    return { usb, chain, charm };
+}
+
+function mirrorTextureX(texture) {
+    texture.center.x = 0.5;
+    texture.repeat.x = -1;
+    return texture;
+}
+
+function placeLidSticker(shell, width, depth, texture, x, z, rotation = 0, renderOrder = 5) {
+    mirrorTextureX(texture);
+    const sticker = createHorizontalTextureDecal(width, depth, texture);
+    sticker.position.set(x, 0.032 + renderOrder * 0.00008, z);
+    sticker.rotation.z = rotation;
+    sticker.renderOrder = renderOrder;
+    shell.add(sticker);
+    return sticker;
+}
+
+function addLaptopDecals(laptop) {
+    addMacbookAirFinish(laptop);
+
+    const shell = laptop.getObjectByName('lid_shell');
+    let kit = null;
+    let social = null;
+    if (shell) {
+        const aluminum = new THREE.MeshBasicMaterial({ color: 0xd8dbe0, side: THREE.DoubleSide, toneMapped: false });
+        const lidPlate = createRoundedHorizontalPlane(1.98, 1.34, 0.13, aluminum);
+        lidPlate.position.set(0, 0.027, 0);
+        lidPlate.renderOrder = 1;
+        shell.add(lidPlate);
+
+        const tmsTexture = createStickerTexture('./public/assets/stickers/tms-logo.svg', 0.9, 24, true);
+        placeLidSticker(shell, 0.49, 0.54, tmsTexture, 0.01, 0.02, -0.06, 5);
+
+        const minesTexture = createStickerTexture('./public/assets/stickers/minesa-logo.svg', 0.91, 20);
+        placeLidSticker(shell, 0.34, 0.37, minesTexture, -0.66, 0.39, -0.15, 6);
+
+        const kaeruTexture = createStickerTexture('./public/assets/stickers/kaeru.png', 0.745, 16);
+        placeLidSticker(shell, 0.25, 0.335, kaeruTexture, 0.66, 0.38, 0.13, 6);
+
+        const yinTexture = createStickerTexture('./public/assets/stickers/yin.svg', 1.1, 16);
+        placeLidSticker(shell, 0.35, 0.32, yinTexture, -0.66, -0.4, 0.1, 6);
+
+        const miniTexture = createStickerTexture('./public/assets/stickers/mini-interactions.svg', 2, 14);
+        placeLidSticker(shell, 0.44, 0.22, miniTexture, 0.6, -0.42, -0.1, 7);
+
+        kit = createHorizontalDecal(0.43, 0.2);
+        mirrorTextureX(kit.material.map);
+        kit.position.set(0.01, 0.035, -0.49);
+        kit.rotation.z = 0.035;
+        kit.renderOrder = 8;
+        shell.add(kit);
+
+        const socialTexture = createStickerTexture('./public/assets/stickers/discord.svg', 1, 14);
+        social = createHorizontalTextureDecal(0.22, 0.22, socialTexture);
+        social.position.set(0.24, 0.036, 0.49);
+        social.rotation.z = -0.09;
+        social.renderOrder = 8;
+        shell.add(social);
+    }
+
+    const accessories = addLaptopAccessories(laptop);
+    return { kit, social, charm: accessories.charm };
 }
 
 const scene = new THREE.Scene();
@@ -416,9 +592,10 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
             );
         }
         screen.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-        const texture = createScreenTexture();
-        texture.flipY = false;
-        screen.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+        screenDisplay = createScreenDisplay();
+        screenDisplay.texture.flipY = false;
+        screenDisplay.update(performance.now());
+        screen.material = new THREE.MeshBasicMaterial({ map: screenDisplay.texture, toneMapped: false });
     }
 
     const decalAnchors = addLaptopDecals(laptop);
@@ -434,13 +611,25 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
     const bounds = new THREE.Box3().setFromObject(laptop);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    const scale = 4.2 / size.x;
+    const scale = 3.55 / size.x;
     laptop.scale.setScalar(scale);
     laptop.position.set((-center.x * scale) + 0.45, (-center.y * scale) + 0.12, -center.z * scale);
     laptop.rotation.y = -0.18;
     laptop.rotation.z = -0.035;
     spin.add(laptop);
+    spin.updateMatrixWorld(true);
+    const fitBounds = new THREE.Box3().setFromObject(laptop);
+    const spinInverse = spin.matrixWorld.clone().invert();
+    laptopFitCorners = [];
+    [fitBounds.min.x, fitBounds.max.x].forEach((x) => {
+        [fitBounds.min.y, fitBounds.max.y].forEach((y) => {
+            [fitBounds.min.z, fitBounds.max.z].forEach((z) => {
+                laptopFitCorners.push(new THREE.Vector3(x, y, z).applyMatrix4(spinInverse));
+            });
+        });
+    });
     bag.classList.add('model-ready');
+    renderRotation();
     render();
 }, undefined, (error) => {
     console.error('Unable to load the laptop model', error);
@@ -458,26 +647,89 @@ function resizeRenderer() {
     camera.updateProjectionMatrix();
 }
 
+const fitProjection = new THREE.Vector3();
+function measureLaptopProjection() {
+    if (!laptopFitCorners) return null;
+    spin.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    laptopFitCorners.forEach((corner) => {
+        fitProjection.copy(corner).applyMatrix4(spin.matrixWorld).project(camera);
+        minX = Math.min(minX, fitProjection.x);
+        maxX = Math.max(maxX, fitProjection.x);
+        minY = Math.min(minY, fitProjection.y);
+        maxY = Math.max(maxY, fitProjection.y);
+    });
+    return { minX, maxX, minY, maxY };
+}
+
+function fitLaptopToStage() {
+    spin.position.set(0, 0, 0);
+    if (!laptopFitCorners) {
+        spin.scale.setScalar(1);
+        return;
+    }
+
+    let scale = 1;
+    for (let iteration = 0; iteration < 4; iteration += 1) {
+        spin.scale.setScalar(scale);
+        const projected = measureLaptopProjection();
+        const width = projected.maxX - projected.minX;
+        const height = projected.maxY - projected.minY;
+        const widthLimit = 1.72 * camera.zoom;
+        const heightLimit = 1.2 * camera.zoom;
+        const fit = Math.min(widthLimit / width, heightLimit / height);
+        if (fit > 0.985 && fit < 1.015) break;
+        scale *= fit * 0.985;
+    }
+    spin.scale.setScalar(scale);
+
+    const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+    const ndcYToWorld = Math.tan(halfFov) * 9.5 / camera.zoom;
+    const ndcXToWorld = ndcYToWorld * camera.aspect;
+    for (let iteration = 0; iteration < 4; iteration += 1) {
+        const projected = measureLaptopProjection();
+        const centerX = (projected.minX + projected.maxX) * 0.5;
+        const centerY = (projected.minY + projected.maxY) * 0.5;
+        if (Math.abs(centerX) < 0.01 && Math.abs(centerY) < 0.01) break;
+        spin.position.x -= centerX * ndcXToWorld * 0.72;
+        spin.position.y -= centerY * ndcYToWorld * 0.72;
+    }
+}
+
 function renderRotation() {
     const radians = THREE.MathUtils.degToRad(angle);
     spin.rotation.y = radians;
     spin.rotation.x = THREE.MathUtils.degToRad(clamp(tilt, -10, 10));
-    spin.scale.setScalar(1 - Math.abs(Math.sin(radians)) * 0.2);
+    fitLaptopToStage();
     const frontAmount = Math.min(normalize(angle), 360 - normalize(angle));
     bag.classList.toggle('turned', frontAmount > 48 && normalize(angle) > 48 && normalize(angle) < 312);
 }
 
 const hotspotProjection = new THREE.Vector3();
+const hotspotWorld = new THREE.Vector3();
+const hotspotNormal = new THREE.Vector3();
+const hotspotCameraDirection = new THREE.Vector3();
 function updateHotspotPositions() {
     const anchors = laptopModel?.userData.decalAnchors;
     if (!anchors) return;
     Object.entries(anchors).forEach(([name, anchor]) => {
         const button = hotspotButtons[name];
         if (!button) return;
-        anchor.getWorldPosition(hotspotProjection);
-        hotspotProjection.project(camera);
+        anchor.getWorldPosition(hotspotWorld);
+        hotspotProjection.copy(hotspotWorld).project(camera);
+        anchor.getWorldDirection(hotspotNormal);
+        hotspotCameraDirection.copy(camera.position).sub(hotspotWorld).normalize();
+        const facing = hotspotNormal.dot(hotspotCameraDirection);
+        const visible = anchor.material?.side === THREE.DoubleSide ? Math.abs(facing) > 0.04 : facing > 0.04;
         button.style.left = `${(hotspotProjection.x * 0.5 + 0.5) * 100}%`;
         button.style.top = `${(-hotspotProjection.y * 0.5 + 0.5) * 100}%`;
+        button.style.visibility = visible ? 'visible' : 'hidden';
+        button.style.pointerEvents = visible ? 'auto' : 'none';
+        if (!visible && panels[name]) panels[name].hidden = true;
     });
 }
 
@@ -507,12 +759,14 @@ function animate(now = performance.now()) {
         }
     }
 
+    if (screenDisplay) screenDisplay.update(now);
     render();
     requestAnimationFrame(animate);
 }
 
 new ResizeObserver(() => {
     resizeRenderer();
+    renderRotation();
     render();
 }).observe(bag);
 resizeRenderer();
@@ -541,6 +795,8 @@ function resetView() {
     tilt = 0;
     zoomed = false;
     stage.classList.remove('zoomed');
+    camera.zoom = 1;
+    camera.updateProjectionMatrix();
     zoomButton.setAttribute('aria-label', 'Zoom in');
     closePanels();
     renderRotation();
@@ -622,10 +878,10 @@ document.querySelector('.stage-controls').addEventListener('click', (event) => {
         zoomed = !zoomed;
         stage.classList.toggle('zoomed', zoomed);
         button.setAttribute('aria-label', zoomed ? 'Zoom out' : 'Zoom in');
-        requestAnimationFrame(() => {
-            resizeRenderer();
-            render();
-        });
+        camera.zoom = zoomed ? 1.32 : 1;
+        camera.updateProjectionMatrix();
+        renderRotation();
+        render();
     }
     if (action === 'reset') resetView();
 });

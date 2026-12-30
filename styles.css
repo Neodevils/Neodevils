@@ -102,29 +102,17 @@ svg {
 }
 
 .bag-object {
-    --scale: 1;
     position: absolute;
     z-index: 2;
-    left: 50%;
-    top: 50%;
-    height: min(84vh, 840px);
-    aspect-ratio: 2 / 3;
-    transform: translate(-50%, -50%) scale(var(--scale));
-    transform-origin: 50% 56%;
-    perspective: 1000px;
+    inset: 0;
     cursor: grab;
     animation: bag-enter 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    transition: height 360ms cubic-bezier(0.2, 0.8, 0.2, 1), top 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .bag-stage.dragging .bag-object {
     cursor: grabbing;
 }
 
-.bag-stage.zoomed .bag-object {
-    top: 47%;
-    height: min(95vh, 930px);
-}
 
 #laptopCanvas {
     position: absolute;
@@ -158,35 +146,25 @@ svg {
     border-radius: 8px;
 }
 
-.bag-object.turned .hotspot {
-    pointer-events: none;
-}
-
 .hotspot-social {
     left: 70%;
     top: 72%;
-    width: 13%;
-    height: 8%;
-    min-width: 44px;
-    min-height: 44px;
+    width: 52px;
+    height: 52px;
 }
 
 .hotspot-kit {
     left: 30%;
     top: 72%;
-    width: 16%;
-    height: 8%;
-    min-width: 54px;
-    min-height: 44px;
+    width: 72px;
+    height: 54px;
 }
 
 .hotspot-charm {
     left: 70%;
     top: 82%;
-    width: 12%;
-    height: 7%;
-    min-width: 48px;
-    min-height: 40px;
+    width: 56px;
+    height: 56px;
 }
 
 .object-popover {
@@ -686,16 +664,6 @@ footer svg {
         right: 14px;
     }
 
-    .bag-object {
-        top: 48%;
-        height: min(86%, 420px);
-    }
-
-    .bag-stage.zoomed .bag-object {
-        top: 48%;
-        height: 92%;
-    }
-
     main {
         width: 100%;
         height: auto;
@@ -778,11 +746,11 @@ footer svg {
 @keyframes bag-enter {
     from {
         opacity: 0;
-        transform: translate(-50%, -47%) scale(0.96);
+        scale: 0.96;
     }
     to {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(var(--scale));
+        scale: 1;
     }
 }
 
