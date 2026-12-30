@@ -36,10 +36,94 @@ let rotationVelocity = 0;
 let targetAngle = null;
 let lastMoveTime = 0;
 let lastMoveAngle = 0;
+let lastAudioAngle = 0;
 let lastFrameTime = performance.now();
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const normalize = (value) => ((value % 360) + 360) % 360;
+
+const sound = {
+    context: null,
+    unlocked: false,
+    rotationGain: null,
+    rotationFilter: null,
+    bootChimePlayed: false,
+};
+
+function ensureAudio() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return null;
+    if (!sound.context) sound.context = new AudioContext();
+    if (sound.context.state === 'suspended') sound.context.resume();
+    sound.unlocked = true;
+    ensureRotationNoise();
+    return sound.context;
+}
+
+function ensureRotationNoise() {
+    if (!sound.context || sound.rotationGain) return;
+    const length = sound.context.sampleRate;
+    const buffer = sound.context.createBuffer(1, length, sound.context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let index = 0; index < length; index += 1) data[index] = Math.random() * 2 - 1;
+    const source = sound.context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const filter = sound.context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 620;
+    filter.Q.value = 0.75;
+    const gain = sound.context.createGain();
+    gain.gain.value = 0;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(sound.context.destination);
+    source.start();
+    sound.rotationFilter = filter;
+    sound.rotationGain = gain;
+}
+
+function playTone(frequency, duration = 0.07, type = 'sine', volume = 0.018, delay = 0) {
+    const context = ensureAudio();
+    if (!context) return;
+    const start = context.currentTime + delay;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.02);
+}
+
+function playUiClick() {
+    playTone(720, 0.045, 'triangle', 0.014);
+    playTone(1260, 0.035, 'sine', 0.007, 0.018);
+}
+
+function playPanelSound() {
+    playTone(420, 0.055, 'triangle', 0.012);
+    playTone(660, 0.065, 'sine', 0.011, 0.045);
+}
+
+function playBootChime() {
+    if (sound.bootChimePlayed || !sound.unlocked) return;
+    sound.bootChimePlayed = true;
+    [196, 246.94, 293.66, 493.88].forEach((frequency, index) => {
+        playTone(frequency, 0.82, 'sine', 0.012 - index * 0.0015, index * 0.025);
+    });
+}
+
+function updateRotationSound(speed) {
+    if (!sound.unlocked || !sound.rotationGain || !sound.context) return;
+    const amount = clamp(speed / 430, 0, 1);
+    sound.rotationGain.gain.setTargetAtTime(amount * 0.026, sound.context.currentTime, 0.055);
+    sound.rotationFilter.frequency.setTargetAtTime(520 + amount * 720, sound.context.currentTime, 0.08);
+}
 
 function roundCanvasRect(context, x, y, width, height, radius) {
     context.beginPath();
@@ -211,6 +295,7 @@ function createScreenDisplay() {
 
     return {
         texture,
+        startedAt,
         update(now) {
             const frame = Math.floor(now / 66);
             if (frame === lastFrame) return;
@@ -326,8 +411,8 @@ function addMacbookAirFinish(laptop) {
     const rightEdge = leftEdge.clone();
     rightEdge.position.x = 0.156;
     finish.add(rightEdge);
-    const frontEdge = new THREE.Mesh(new THREE.BoxGeometry(0.306, 0.011, 0.006), aluminum);
-    frontEdge.position.set(0, 0.0055, 0.110);
+    const frontEdge = new THREE.Mesh(new THREE.BoxGeometry(0.306, 0.006, 0.006), aluminum);
+    frontEdge.position.set(0, 0.008, 0.110);
     finish.add(frontEdge);
 
     const trackpad = createRoundedHorizontalPlane(0.095, 0.055, 0.007, trackpadMaterial);
@@ -463,17 +548,20 @@ function addLaptopDecals(laptop) {
     let kit = null;
     let social = null;
     if (shell) {
-        const aluminum = new THREE.MeshBasicMaterial({ color: 0xd8dbe0, side: THREE.DoubleSide, toneMapped: false });
-        const lidPlate = createRoundedHorizontalPlane(1.98, 1.34, 0.13, aluminum);
-        lidPlate.position.set(0, 0.027, 0);
-        lidPlate.renderOrder = 1;
-        shell.add(lidPlate);
+        shell.material = new THREE.MeshBasicMaterial({ color: 0xd8dbe0, toneMapped: false });
+        const lid = laptop.getObjectByName('lid');
+        if (lid) {
+            const bezelMaterial = new THREE.MeshBasicMaterial({ color: 0x050608, side: THREE.DoubleSide, toneMapped: false });
+            const bezel = createRoundedHorizontalPlane(0.31, 0.208, 0.018, bezelMaterial);
+            bezel.position.set(0, 0.00034, 0.116);
+            lid.add(bezel);
+        }
 
         const tmsTexture = createStickerTexture('./public/assets/stickers/tms-logo.svg', 0.9, 24, true);
         placeLidSticker(shell, 0.49, 0.54, tmsTexture, 0.01, 0.02, -0.06, 5);
 
         const minesTexture = createStickerTexture('./public/assets/stickers/minesa-logo.svg', 0.91, 20);
-        placeLidSticker(shell, 0.34, 0.37, minesTexture, -0.66, 0.39, -0.15, 6);
+        placeLidSticker(shell, 0.3, 0.33, minesTexture, -0.58, 0.31, -0.15, 6);
 
         const kaeruTexture = createStickerTexture('./public/assets/stickers/kaeru.png', 0.745, 16);
         placeLidSticker(shell, 0.25, 0.335, kaeruTexture, 0.66, 0.38, 0.13, 6);
@@ -751,6 +839,12 @@ function animate(now = performance.now()) {
         }
     }
 
+    if (dt > 0) {
+        const angularSpeed = Math.abs(angle - lastAudioAngle) / dt;
+        updateRotationSound(angularSpeed);
+        lastAudioAngle = angle;
+    }
+    if (screenDisplay && (now - screenDisplay.startedAt) / 1000 > 7.2) playBootChime();
     if (screenDisplay) screenDisplay.update(now);
     render();
     requestAnimationFrame(animate);
@@ -774,6 +868,7 @@ function closePanels() {
 }
 
 function openPanel(name) {
+    playPanelSound();
     Object.entries(panels).forEach(([key, panel]) => {
         panel.hidden = key !== name;
     });
@@ -795,6 +890,8 @@ function resetView() {
 }
 
 bag.addEventListener('pointerdown', (event) => {
+    ensureAudio();
+    playTone(250, 0.035, 'triangle', 0.009);
     moved = false;
     dragging = true;
     startX = event.clientX;
@@ -848,19 +945,27 @@ document.querySelectorAll('[data-panel]').forEach((button) => {
 });
 
 document.querySelectorAll('.close-panel').forEach((button) => {
-    button.addEventListener('click', closePanels);
+    button.addEventListener('click', () => {
+        playUiClick();
+        closePanels();
+    });
 });
 
-backToBag.addEventListener('click', closePanels);
+backToBag.addEventListener('click', () => {
+    playUiClick();
+    closePanels();
+});
 
 document.querySelector('.stage-controls').addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
+    ensureAudio();
 
     const action = button.dataset.action;
     if (action === 'kit') openPanel('kit');
     if (action === 'social') openPanel('social');
     if (action === 'back') {
+        playUiClick();
         closePanels();
         rotationVelocity = 0;
         targetAngle = 198;
@@ -870,12 +975,17 @@ document.querySelector('.stage-controls').addEventListener('click', (event) => {
         zoomed = !zoomed;
         stage.classList.toggle('zoomed', zoomed);
         button.setAttribute('aria-label', zoomed ? 'Zoom out' : 'Zoom in');
+        playTone(zoomed ? 620 : 430, 0.07, 'triangle', 0.014);
+        playTone(zoomed ? 930 : 610, 0.05, 'sine', 0.008, 0.035);
         camera.zoom = zoomed ? 1.32 : 1;
         camera.updateProjectionMatrix();
         renderRotation();
         render();
     }
-    if (action === 'reset') resetView();
+    if (action === 'reset') {
+        playUiClick();
+        resetView();
+    }
 });
 
 window.addEventListener('keydown', (event) => {
@@ -884,10 +994,12 @@ window.addEventListener('keydown', (event) => {
         return;
     }
     if (event.key === 'ArrowLeft') {
+        playTone(360, 0.04, 'triangle', 0.009);
         rotationVelocity = 0;
         targetAngle = (targetAngle ?? angle) - 24;
     }
     if (event.key === 'ArrowRight') {
+        playTone(430, 0.04, 'triangle', 0.009);
         rotationVelocity = 0;
         targetAngle = (targetAngle ?? angle) + 24;
     }
