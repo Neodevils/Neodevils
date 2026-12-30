@@ -355,6 +355,44 @@ function createStickerTexture(src, aspect = 1, border = 16, solidBacking = false
     return texture;
 }
 
+function createCircularStickerTexture(src) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+
+    const image = new Image();
+    image.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.shadowColor = 'rgba(34, 32, 28, 0.18)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.beginPath();
+        ctx.arc(256, 256, 238, 0, Math.PI * 2);
+        ctx.fillStyle = '#f7f4ec';
+        ctx.fill();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(256, 256, 236, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(91, 82, 72, 0.16)';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        const innerSize = 344;
+        const scale = Math.min(innerSize / image.naturalWidth, innerSize / image.naturalHeight);
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        ctx.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+        texture.needsUpdate = true;
+    };
+    image.src = src;
+    return texture;
+}
+
 function createHorizontalTextureDecal(width, depth, texture) {
     const decal = new THREE.Mesh(
         new THREE.PlaneGeometry(width, depth),
@@ -565,7 +603,7 @@ function addLaptopDecals(laptop) {
         const tmsTexture = createStickerTexture('./public/assets/stickers/tms-logo.svg', 0.9, 24, true);
         placeLidSticker(shell, 0.49, 0.54, tmsTexture, 0.01, 0.02, -0.06, 5);
 
-        const minesTexture = createStickerTexture('./public/assets/stickers/minesa-logo.svg', 0.91, 20);
+        const minesTexture = createCircularStickerTexture('./public/assets/stickers/minesa-logo.svg');
         placeLidSticker(shell, 0.3, 0.33, minesTexture, -0.58, 0.31, -0.15, 6);
 
         const kaeruTexture = createStickerTexture('./public/assets/stickers/kaeru.png', 0.745, 16);
