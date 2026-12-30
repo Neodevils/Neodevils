@@ -435,7 +435,7 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
     const scale = 4.2 / size.x;
     laptop.scale.setScalar(scale);
     laptop.position.set((-center.x * scale) + 0.45, (-center.y * scale) + 0.12, -center.z * scale);
-    laptop.rotation.y = -0.32;
+    laptop.rotation.y = -0.18;
     laptop.rotation.z = -0.035;
     spin.add(laptop);
     bag.classList.add('model-ready');
@@ -457,8 +457,10 @@ function resizeRenderer() {
 }
 
 function renderRotation() {
-    spin.rotation.y = THREE.MathUtils.degToRad(angle);
+    const radians = THREE.MathUtils.degToRad(angle);
+    spin.rotation.y = radians;
     spin.rotation.x = THREE.MathUtils.degToRad(clamp(tilt, -10, 10));
+    spin.scale.setScalar(1 - Math.abs(Math.sin(radians)) * 0.2);
     const frontAmount = Math.min(normalize(angle), 360 - normalize(angle));
     bag.classList.toggle('turned', frontAmount > 48 && normalize(angle) > 48 && normalize(angle) < 312);
 }
