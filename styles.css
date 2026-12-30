@@ -48,8 +48,6 @@
     --shadow-color-sm: 0 0 0 / 0.2;
     --shadow-color-base: 0 0 0 / 0.25;
     --shadow-color-2xl: 0 0 0 / 0.5;
-    --paper: 38 39 39;
-    --paper-line: 160 180 203 / 0.13;
 }
 
 * {
@@ -342,10 +340,6 @@ h1 {
         repeating-linear-gradient(103deg, transparent 0 10px, rgb(63 91 116 / 0.045) 11px, transparent 12px),
         rgb(var(--paper));
     box-shadow: var(--shadow-l4), inset 0 0 0 1px rgb(80 74 56 / 0.11);
-}
-
-[data-theme="dark"] .passport-face {
-    color: #e9e5d9;
 }
 
 .passport-back {
@@ -1049,7 +1043,6 @@ section {
 
 .stamp-dialog::backdrop {
     background: rgb(0 0 0 / 0.34);
-    backdrop-filter: blur(5px);
 }
 
 .stamp-dialog img {

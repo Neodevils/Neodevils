@@ -257,6 +257,10 @@ const stampDetails = {
             en: 'Enlarged Türkiye İstanbul passport entry stamp',
             tr: 'Büyütülmüş Türkiye İstanbul pasaport giriş damgası',
         },
+        label: {
+            en: 'Inspect İstanbul entry stamp',
+            tr: 'İstanbul giriş damgasını incele',
+        },
     },
     philippines: {
         src: './public/assets/images/stamps/philippines-arrival.webp',
@@ -271,6 +275,10 @@ const stampDetails = {
         alt: {
             en: 'Enlarged Philippines triangular arrival stamp',
             tr: 'Büyütülmüş üçgen Filipinler varış damgası',
+        },
+        label: {
+            en: 'Inspect Philippines arrival stamp',
+            tr: 'Filipinler varış damgasını incele',
         },
     },
 };
@@ -345,6 +353,10 @@ function applyLanguage(nextLanguage) {
     themeButton?.setAttribute('aria-label', text('themeLabel'));
     flipButton?.setAttribute('aria-label', isFlipped ? text('flipToFront') : text('flipToBack'));
     dialog?.querySelector('[data-action="close-dialog"]')?.setAttribute('aria-label', text('closeStamp'));
+    document.querySelectorAll('[data-stamp]').forEach((button) => {
+        const stamp = stampDetails[button.dataset.stamp];
+        if (stamp?.label) button.setAttribute('aria-label', stamp.label[language]);
+    });
     renderProject(selectedProjectKey);
 }
 
