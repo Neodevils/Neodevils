@@ -393,8 +393,8 @@ function createRoundedHorizontalPlane(width, depth, radius, material) {
 
 function addDeckPanel(group, width, depth, x, z, material) {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(width, 0.0012, depth), material);
-    panel.position.set(x, 0.0129, z);
-    panel.receiveShadow = true;
+    panel.position.set(x, 0.0155, z);
+    panel.userData.skipReceiveShadow = true;
     group.add(panel);
     return panel;
 }
@@ -420,7 +420,8 @@ function addMacbookAirFinish(laptop) {
     finish.add(frontEdge);
 
     const trackpad = createRoundedHorizontalPlane(0.095, 0.055, 0.007, trackpadMaterial);
-    trackpad.position.set(0, 0.01365, 0.072);
+    trackpad.position.set(0, 0.01625, 0.072);
+    trackpad.userData.skipReceiveShadow = true;
     trackpad.renderOrder = 3;
     finish.add(trackpad);
 
@@ -689,7 +690,7 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
     laptop.traverse((part) => {
         if (part.isMesh) {
             part.castShadow = true;
-            part.receiveShadow = true;
+            part.receiveShadow = !part.userData.skipReceiveShadow;
         }
     });
 
