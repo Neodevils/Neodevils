@@ -447,17 +447,10 @@ function addLaptopAccessories(laptop) {
     return { usb, chain, charm };
 }
 
-function mirrorTextureX(texture) {
-    texture.center.x = 0.5;
-    texture.repeat.x = -1;
-    return texture;
-}
-
 function placeLidSticker(shell, width, depth, texture, x, z, rotation = 0, renderOrder = 5) {
-    mirrorTextureX(texture);
     const sticker = createHorizontalTextureDecal(width, depth, texture);
     sticker.position.set(x, 0.032 + renderOrder * 0.00008, z);
-    sticker.rotation.z = rotation;
+    sticker.rotation.z = rotation + Math.PI;
     sticker.renderOrder = renderOrder;
     shell.add(sticker);
     return sticker;
@@ -492,9 +485,8 @@ function addLaptopDecals(laptop) {
         placeLidSticker(shell, 0.44, 0.22, miniTexture, 0.6, -0.42, -0.1, 7);
 
         kit = createHorizontalDecal(0.43, 0.2);
-        mirrorTextureX(kit.material.map);
         kit.position.set(0.01, 0.035, -0.49);
-        kit.rotation.z = 0.035;
+        kit.rotation.z = 0.035 + Math.PI;
         kit.renderOrder = 8;
         shell.add(kit);
 
@@ -679,8 +671,9 @@ function fitLaptopToStage() {
         const projected = measureLaptopProjection();
         const width = projected.maxX - projected.minX;
         const height = projected.maxY - projected.minY;
-        const widthLimit = 1.72 * camera.zoom;
-        const heightLimit = 1.2 * camera.zoom;
+        const zoomAmount = clamp((camera.zoom - 1) / 0.32, 0, 1);
+        const widthLimit = 1.72 + (zoomAmount * 0.18);
+        const heightLimit = 1.2 + (zoomAmount * 0.14);
         const fit = Math.min(widthLimit / width, heightLimit / height);
         if (fit > 0.985 && fit < 1.015) break;
         scale *= fit * 0.985;
@@ -729,7 +722,6 @@ function updateHotspotPositions() {
         button.style.top = `${(-hotspotProjection.y * 0.5 + 0.5) * 100}%`;
         button.style.visibility = visible ? 'visible' : 'hidden';
         button.style.pointerEvents = visible ? 'auto' : 'none';
-        if (!visible && panels[name]) panels[name].hidden = true;
     });
 }
 
