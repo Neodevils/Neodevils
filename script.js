@@ -142,15 +142,15 @@ function createScreenTexture() {
         ctx.stroke();
     });
 
-    roundCanvasRect(ctx, 548, 54, 424, 532, 20);
+    roundCanvasRect(ctx, 536, 54, 396, 532, 20);
     ctx.fillStyle = 'rgba(20, 22, 32, 0.94)';
     ctx.fill();
     ctx.fillStyle = '#262a38';
-    roundCanvasRect(ctx, 568, 74, 384, 42, 12);
+    roundCanvasRect(ctx, 556, 74, 356, 42, 12);
     ctx.fill();
     ctx.fillStyle = '#c8cbd4';
     ctx.font = '600 14px Inter, Arial, sans-serif';
-    ctx.fillText('General', 598, 100);
+    ctx.fillText('General', 586, 100);
 
     const messages = [
         ['#7c5cff', 'Nova', 'This looks great!'],
@@ -162,37 +162,37 @@ function createScreenTexture() {
         const y = 142 + index * 69;
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(594, y, 15, 0, Math.PI * 2);
+        ctx.arc(582, y, 15, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#f2f3f7';
         ctx.font = '600 13px Inter, Arial, sans-serif';
-        ctx.fillText(name, 622, y - 2);
+        ctx.fillText(name, 610, y - 2);
         ctx.fillStyle = '#878d9c';
         ctx.font = '400 12px Inter, Arial, sans-serif';
-        ctx.fillText(text, 622, y + 17);
+        ctx.fillText(text, 610, y + 17);
     });
 
-    roundCanvasRect(ctx, 568, 414, 384, 44, 13);
+    roundCanvasRect(ctx, 556, 414, 356, 44, 13);
     ctx.fillStyle = '#262a38';
     ctx.fill();
     ctx.fillStyle = '#777f90';
     ctx.font = '400 13px Inter, Arial, sans-serif';
-    ctx.fillText('Type a message...', 598, 442);
+    ctx.fillText('Type a message...', 586, 442);
 
-    roundCanvasRect(ctx, 568, 476, 384, 88, 12);
+    roundCanvasRect(ctx, 556, 476, 356, 88, 12);
     ctx.fillStyle = '#10131d';
     ctx.fill();
     ctx.font = '500 12px ui-monospace, SFMono-Regular, Consolas, monospace';
     ctx.fillStyle = '#ff7bc6';
-    ctx.fillText('export function', 592, 503);
+    ctx.fillText('export function', 580, 503);
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(' createNeo', 690, 503);
+    ctx.fillText(' createNeo', 678, 503);
     ctx.fillStyle = '#dce2f0';
-    ctx.fillText('() {', 770, 503);
+    ctx.fillText('() {', 758, 503);
     ctx.fillStyle = '#8be9fd';
-    ctx.fillText('return { games, discord, design }', 612, 526);
+    ctx.fillText('return { games, discord, design }', 590, 526);
     ctx.fillStyle = '#dce2f0';
-    ctx.fillText('}', 592, 549);
+    ctx.fillText('}', 580, 549);
 
     const texture = new THREE.CanvasTexture(screen);
     texture.colorSpace = THREE.SRGBColorSpace;
