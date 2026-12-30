@@ -408,9 +408,11 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
         }
         const uvs = [];
         for (let index = 0; index < position.count; index += 1) {
+            const horizontal = (position.getX(index) - minX) / (maxX - minX);
+            const vertical = (position.getZ(index) - minZ) / (maxZ - minZ);
             uvs.push(
-                (position.getX(index) - minX) / (maxX - minX),
-                1 - ((position.getZ(index) - minZ) / (maxZ - minZ))
+                (horizontal - 0.04) / 0.92,
+                1 - ((vertical - 0.04) / 0.92)
             );
         }
         screen.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
