@@ -14,6 +14,11 @@ const panels = {
 const backToBag = document.querySelector('.back-to-bag');
 const languageButton = document.querySelector('.language');
 const zoomButton = document.querySelector('[data-action="zoom"]');
+const hotspotButtons = {
+    social: document.querySelector('.hotspot-social'),
+    kit: document.querySelector('.hotspot-kit'),
+    charm: document.querySelector('.hotspot-charm'),
+};
 
 let angle = 0;
 let tilt = 0;
@@ -24,6 +29,12 @@ let startAngle = 0;
 let startTilt = 0;
 let moved = false;
 let zoomed = false;
+let laptopModel = null;
+let rotationVelocity = 0;
+let targetAngle = null;
+let lastMoveTime = 0;
+let lastMoveAngle = 0;
+let lastFrameTime = performance.now();
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const normalize = (value) => ((value % 360) + 360) % 360;
@@ -179,7 +190,7 @@ function createScreenTexture() {
     ctx.fillStyle = '#dce2f0';
     ctx.fillText('() {', 770, 503);
     ctx.fillStyle = '#8be9fd';
-    ctx.fillText('return { games: true, discord: true, design: true }', 612, 526);
+    ctx.fillText('return { games, discord, design }', 612, 526);
     ctx.fillStyle = '#dce2f0';
     ctx.fillText('}', 592, 549);
 
@@ -187,6 +198,140 @@ function createScreenTexture() {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
     return texture;
+}
+
+function createDecalTexture(type) {
+    const canvas = document.createElement('canvas');
+    canvas.width = type === 'social' ? 256 : 512;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (type === 'kit') {
+        roundCanvasRect(ctx, 18, 38, 476, 180, 28);
+        ctx.fillStyle = '#111216';
+        ctx.fill();
+        ctx.strokeStyle = '#ff7a1a';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        ctx.fillStyle = '#ff7a1a';
+        ctx.beginPath();
+        ctx.moveTo(276, 66);
+        ctx.lineTo(228, 136);
+        ctx.lineTo(267, 136);
+        ctx.lineTo(238, 194);
+        ctx.lineTo(304, 112);
+        ctx.lineTo(264, 112);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#f4f4ef';
+        ctx.font = '800 54px Inter, Arial, sans-serif';
+        ctx.fillText('PROJECT', 48, 122);
+        ctx.fillText('KIT', 48, 180);
+        ctx.fillStyle = '#92969f';
+        ctx.font = '600 18px Inter, Arial, sans-serif';
+        ctx.fillText('GAMES · CODE · DESIGN', 164, 194);
+    } else if (type === 'social') {
+        roundCanvasRect(ctx, 28, 42, 200, 172, 46);
+        ctx.fillStyle = '#101114';
+        ctx.fill();
+        ctx.fillStyle = '#f4f1e8';
+        ctx.font = '800 54px Inter, Arial, sans-serif';
+        ctx.fillText('social', 48, 145);
+        ctx.fillStyle = '#ff6b2d';
+        ctx.beginPath();
+        ctx.arc(188, 91, 10, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (type === 'lid') {
+        roundCanvasRect(ctx, 44, 48, 424, 160, 34);
+        ctx.fillStyle = '#f2efe5';
+        ctx.fill();
+        ctx.fillStyle = '#111216';
+        ctx.font = '850 96px Inter, Arial, sans-serif';
+        ctx.fillText('neo', 92, 164);
+        ctx.fillStyle = '#ff6b2d';
+        ctx.beginPath();
+        ctx.arc(356, 104, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(17,18,22,0.58)';
+        ctx.font = '700 22px Inter, Arial, sans-serif';
+        ctx.fillText('MINESA', 306, 174);
+    } else {
+        roundCanvasRect(ctx, 32, 58, 448, 140, 24);
+        ctx.fillStyle = '#f4c620';
+        ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.font = '850 52px Inter, Arial, sans-serif';
+        ctx.fillText('BUILD', 66, 128);
+        ctx.fillText('NOTES', 238, 128);
+        ctx.fillStyle = 'rgba(0,0,0,0.58)';
+        ctx.font = '700 20px Inter, Arial, sans-serif';
+        ctx.fillText('process / decisions', 68, 170);
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    return texture;
+}
+
+function createGroundShadowTexture() {
+    const shadow = document.createElement('canvas');
+    shadow.width = 512;
+    shadow.height = 256;
+    const ctx = shadow.getContext('2d');
+    ctx.scale(2, 1);
+    const gradient = ctx.createRadialGradient(128, 128, 4, 128, 128, 78);
+    gradient.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
+    gradient.addColorStop(0.42, 'rgba(0, 0, 0, 0.13)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 256, 256);
+    const texture = new THREE.CanvasTexture(shadow);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+}
+
+function createHorizontalDecal(width, depth, type) {
+    const texture = createDecalTexture(type);
+    if (type === 'lid') {
+        texture.center.set(0.5, 0.5);
+        texture.rotation = Math.PI;
+    }
+    const decal = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, depth),
+        new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            toneMapped: false,
+        })
+    );
+    decal.rotation.x = -Math.PI / 2;
+    decal.renderOrder = 4;
+    return decal;
+}
+
+function addLaptopDecals(laptop) {
+    const kit = createHorizontalDecal(0.071, 0.035, 'kit');
+    kit.position.set(-0.079, 0.01335, 0.071);
+    laptop.add(kit);
+
+    const social = createHorizontalDecal(0.041, 0.041, 'social');
+    social.position.set(0.098, 0.0134, 0.047);
+    laptop.add(social);
+
+    const notes = createHorizontalDecal(0.044, 0.022, 'notes');
+    notes.position.set(0.121, 0.017, -0.061);
+    laptop.add(notes);
+
+    const shell = laptop.getObjectByName('lid_shell');
+    if (shell) {
+        const lidMark = createHorizontalDecal(0.62, 0.28, 'lid');
+        lidMark.position.set(0, 0.027, 0);
+        shell.add(lidMark);
+    }
+
+    return { kit, social, charm: notes };
 }
 
 const scene = new THREE.Scene();
@@ -225,8 +370,13 @@ const spin = new THREE.Group();
 scene.add(spin);
 
 const shadowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(7, 4.8),
-    new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.18 })
+    new THREE.PlaneGeometry(5.8, 2.9),
+    new THREE.MeshBasicMaterial({
+        map: createGroundShadowTexture(),
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+    })
 );
 shadowPlane.rotation.x = -Math.PI / 2;
 shadowPlane.position.y = -1.55;
@@ -242,6 +392,7 @@ loader.setKTX2Loader(ktx2Loader);
 loader.setMeshoptDecoder(MeshoptDecoder);
 loader.load('./public/assets/models/laptop.glb', (gltf) => {
     const laptop = gltf.scene;
+    laptopModel = laptop;
     const screen = laptop.getObjectByName('screen');
     if (screen) {
         const position = screen.geometry.attributes.position;
@@ -268,6 +419,9 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
         screen.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
     }
 
+    const decalAnchors = addLaptopDecals(laptop);
+    laptop.userData.decalAnchors = decalAnchors;
+
     laptop.traverse((part) => {
         if (part.isMesh) {
             part.castShadow = true;
@@ -278,9 +432,9 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
     const bounds = new THREE.Box3().setFromObject(laptop);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    const scale = 4.5 / size.x;
+    const scale = 4.2 / size.x;
     laptop.scale.setScalar(scale);
-    laptop.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+    laptop.position.set((-center.x * scale) + 0.45, (-center.y * scale) + 0.12, -center.z * scale);
     laptop.rotation.y = -0.32;
     laptop.rotation.z = -0.035;
     spin.add(laptop);
@@ -309,11 +463,46 @@ function renderRotation() {
     bag.classList.toggle('turned', frontAmount > 48 && normalize(angle) > 48 && normalize(angle) < 312);
 }
 
+const hotspotProjection = new THREE.Vector3();
+function updateHotspotPositions() {
+    const anchors = laptopModel?.userData.decalAnchors;
+    if (!anchors) return;
+    Object.entries(anchors).forEach(([name, anchor]) => {
+        const button = hotspotButtons[name];
+        if (!button) return;
+        anchor.getWorldPosition(hotspotProjection);
+        hotspotProjection.project(camera);
+        button.style.left = `${(hotspotProjection.x * 0.5 + 0.5) * 100}%`;
+        button.style.top = `${(-hotspotProjection.y * 0.5 + 0.5) * 100}%`;
+    });
+}
+
 function render() {
+    updateHotspotPositions();
     renderer.render(scene, camera);
 }
 
-function animate() {
+function animate(now = performance.now()) {
+    const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+    lastFrameTime = now;
+
+    if (!dragging) {
+        if (targetAngle !== null) {
+            const delta = ((targetAngle - angle + 540) % 360) - 180;
+            angle += delta * Math.min(1, dt * 7.5);
+            if (Math.abs(delta) < 0.08) {
+                angle = targetAngle;
+                targetAngle = null;
+            }
+            renderRotation();
+        } else if (Math.abs(rotationVelocity) > 1) {
+            angle += rotationVelocity * dt;
+            rotationVelocity *= Math.pow(0.035, dt);
+            tilt += (0 - tilt) * Math.min(1, dt * 4);
+            renderRotation();
+        }
+    }
+
     render();
     requestAnimationFrame(animate);
 }
@@ -343,7 +532,8 @@ function openPanel(name) {
 }
 
 function resetView() {
-    angle = 0;
+    targetAngle = 0;
+    rotationVelocity = 0;
     tilt = 0;
     zoomed = false;
     stage.classList.remove('zoomed');
@@ -359,6 +549,10 @@ bag.addEventListener('pointerdown', (event) => {
     startY = event.clientY;
     startAngle = angle;
     startTilt = tilt;
+    targetAngle = null;
+    rotationVelocity = 0;
+    lastMoveTime = performance.now();
+    lastMoveAngle = angle;
     stage.classList.add('dragging');
 });
 
@@ -367,7 +561,16 @@ window.addEventListener('pointermove', (event) => {
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
     if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-    angle = startAngle + dx * 0.48;
+    const nextAngle = startAngle + dx * 0.48;
+    const now = performance.now();
+    const elapsed = (now - lastMoveTime) / 1000;
+    if (elapsed > 0.008) {
+        const instantaneousVelocity = (nextAngle - lastMoveAngle) / elapsed;
+        rotationVelocity = rotationVelocity * 0.62 + instantaneousVelocity * 0.38;
+        lastMoveTime = now;
+        lastMoveAngle = nextAngle;
+    }
+    angle = nextAngle;
     tilt = clamp(startTilt + dy * 0.04, -10, 10);
     renderRotation();
 });
@@ -407,8 +610,8 @@ document.querySelector('.stage-controls').addEventListener('click', (event) => {
     if (action === 'social') openPanel('social');
     if (action === 'back') {
         closePanels();
-        angle = 198;
-        renderRotation();
+        rotationVelocity = 0;
+        targetAngle = 198;
     }
     if (action === 'zoom') {
         closePanels();
@@ -429,12 +632,12 @@ window.addEventListener('keydown', (event) => {
         return;
     }
     if (event.key === 'ArrowLeft') {
-        angle -= 24;
-        renderRotation();
+        rotationVelocity = 0;
+        targetAngle = (targetAngle ?? angle) - 24;
     }
     if (event.key === 'ArrowRight') {
-        angle += 24;
-        renderRotation();
+        rotationVelocity = 0;
+        targetAngle = (targetAngle ?? angle) + 24;
     }
 });
 

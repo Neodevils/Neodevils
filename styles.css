@@ -53,7 +53,7 @@ svg {
     overflow: hidden;
     touch-action: pan-y;
     user-select: none;
-    background: #fff;
+    background: #f5f5f6;
 }
 
 .language {
@@ -103,16 +103,13 @@ svg {
 
 .bag-object {
     --scale: 1;
-    --sx: 1;
-    --rx: 0deg;
-    --ry: 0deg;
     position: absolute;
     z-index: 2;
     left: 50%;
     top: 50%;
     height: min(84vh, 840px);
     aspect-ratio: 2 / 3;
-    transform: translate(-50%, -50%) scale(var(--scale)) scaleX(var(--sx));
+    transform: translate(-50%, -50%) scale(var(--scale));
     transform-origin: 50% 56%;
     perspective: 1000px;
     cursor: grab;
@@ -145,29 +142,6 @@ svg {
     opacity: 1;
 }
 
-.frame-unused-never-match {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    opacity: 0;
-    pointer-events: none;
-    transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transition: opacity 210ms ease, transform 160ms ease-out;
-    filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.08));
-}
-
-.frame.active {
-    opacity: 1;
-}
-
-.frame.mirrored {
-    transform: rotateX(var(--rx)) rotateY(var(--ry)) scaleX(-1);
-}
-
-
 .hotspot {
     position: absolute;
     z-index: 6;
@@ -175,6 +149,7 @@ svg {
     padding: 0;
     background: transparent;
     cursor: pointer;
+    transform: translate(-50%, -50%);
 }
 
 .hotspot:focus-visible {
@@ -188,24 +163,30 @@ svg {
 }
 
 .hotspot-social {
-    left: 58%;
-    top: 27%;
-    width: 36%;
-    height: 28%;
+    left: 70%;
+    top: 72%;
+    width: 13%;
+    height: 8%;
+    min-width: 44px;
+    min-height: 44px;
 }
 
 .hotspot-kit {
-    left: 18%;
-    top: 35%;
-    width: 39%;
-    height: 24%;
+    left: 30%;
+    top: 72%;
+    width: 16%;
+    height: 8%;
+    min-width: 54px;
+    min-height: 44px;
 }
 
 .hotspot-charm {
-    left: 59%;
-    top: 47%;
-    width: 35%;
-    height: 15%;
+    left: 70%;
+    top: 82%;
+    width: 12%;
+    height: 7%;
+    min-width: 48px;
+    min-height: 40px;
 }
 
 .object-popover {
@@ -556,21 +537,9 @@ h1 > span {
     font-weight: 480;
 }
 
-.word-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.13em;
-    color: #171717;
-    font-style: normal;
+h1 > .headline-main {
+    color: var(--text);
     font-weight: 520;
-    white-space: nowrap;
-}
-
-.word-chip svg {
-    width: 0.88em;
-    height: 0.88em;
-    stroke-width: 1.8;
-    transform: translateY(-0.02em);
 }
 
 .about {
@@ -720,7 +689,6 @@ footer svg {
     .bag-object {
         top: 48%;
         height: min(86%, 420px);
-        --sx: 1;
     }
 
     .bag-stage.zoomed .bag-object {
@@ -810,11 +778,11 @@ footer svg {
 @keyframes bag-enter {
     from {
         opacity: 0;
-        transform: translate(-50%, -47%) scale(0.96) scaleX(var(--sx));
+        transform: translate(-50%, -47%) scale(0.96);
     }
     to {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(var(--scale)) scaleX(var(--sx));
+        transform: translate(-50%, -50%) scale(var(--scale));
     }
 }
 
