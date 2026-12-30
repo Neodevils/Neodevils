@@ -5,372 +5,182 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta
             name="description"
-            content="İbrahim “Neo” Güneş designs and builds playful systems for games, Discord and the web. Founder of The Minesa Studios." />
-        <meta property="og:title" content="Neo — designer, engineer, game systems builder" />
+            content="Neo designs and builds game systems, Discord infrastructure and interfaces through The Minesa Studios." />
+        <meta property="og:title" content="Neo — games, code and design" />
         <meta
             property="og:description"
-            content="Interactive portfolio covering Neo's games, Discord infrastructure, interfaces, and The Minesa Studios work." />
+            content="Interactive portfolio for Neo, founder of The Minesa Studios." />
         <meta property="og:type" content="website" />
-        <title>Neo — designer, engineer, game systems builder</title>
+        <title>Neo — games, code and design</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap"
             rel="stylesheet" />
+        <link rel="preload" as="image" href="./public/assets/images/neo-backpack.webp" />
         <link rel="stylesheet" href="./styles.css" />
         <link rel="icon" href="./public/assets/images/memoji.webp" />
     </head>
 
     <body>
-        <div class="grain" aria-hidden="true"></div>
-        <header class="site-header" aria-label="Primary navigation">
-            <a class="brand" href="#top" aria-label="Neo home">
-                <svg width="31" height="30" viewBox="0 0 40 39" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M25.0562 18.5381C21.5253 17.3358 9.01742 -3.35978 4.55613 1.31037C0.147739 5.92516 0 13.5068 0 16.8129C0 23.1247 0.866783 32.0042 5.77547 33.8289C10.3476 35.5284 9.16578 18.4999 14.0562 18.4999C20.3478 18.4999 29.9938 40.7525 36.4085 38.1651C42.0475 35.8905 38.4974 26.9459 37.9648 20.9957C37.5006 15.8082 37.8396 1.86382 33.0562 4.0381C27.5562 6.5381 30.4487 20.3742 25.0562 18.5381Z"
-                        fill="currentColor" />
-                </svg>
-                <span>neo.dev</span>
-            </a>
-            <nav>
-                <a href="#work">Work</a>
-                <a href="#timeline">Timeline</a>
-                <a href="#archive">Archive</a>
-                <a href="#contact">Contact</a>
-            </nav>
-            <a class="status-pill" href="mailto:neodevils_contact@icloud.com">
-                <span aria-hidden="true"></span>
-                open for select builds
-            </a>
-        </header>
+        <section class="bag-stage" aria-label="Explore Neo's interactive backpack">
+            <button class="language" type="button" aria-label="Switch language"><span>TR</span><strong>EN</strong></button>
 
-        <main id="top">
-            <section class="hero" aria-labelledby="hero-title">
-                <div class="hero-copy">
-                    <p class="eyebrow">İbrahim “Neo” Güneş · founder of The Minesa Studios</p>
-                    <h1 id="hero-title">
-                        I design and build <em>playful systems</em> for games, Discord and the web.
-                    </h1>
-                    <p class="intro">
-                        I turn nostalgic game worlds, community tools and interface ideas into working products:
-                        a rebuilt Flash-era MMO, edge-first Discord infrastructure, a production UI library,
-                        and the websites around them.
-                    </p>
+            <div class="bag-object" id="bagObject">
+                <img class="frame front active" src="./public/assets/images/neo-backpack.webp" alt="Black tactical backpack with social and Project Kit patches" draggable="false" />
+                <img class="frame side" src="./public/assets/images/neo-backpack-side.webp" alt="" draggable="false" />
+                <img class="frame back" src="./public/assets/images/neo-backpack-back.webp" alt="" draggable="false" />
+                <div class="floor-shadow" aria-hidden="true"></div>
 
-                    <div class="hero-actions" aria-label="Primary actions">
-                        <a class="button primary" href="mailto:neodevils_contact@icloud.com?subject=Project%20discussion">Start a project</a>
-                        <a class="button secondary" href="#work">Explore the archive</a>
-                    </div>
+                <button class="hotspot hotspot-social" type="button" data-panel="social" aria-label="Social profiles and email"></button>
+                <button class="hotspot hotspot-kit" type="button" data-panel="kit" aria-label="Open Project Kit"></button>
+                <button class="hotspot hotspot-charm" type="button" data-panel="charm" aria-label="Open the Kaeru keytag"></button>
+            </div>
 
-                    <dl class="stack-list" aria-label="Capabilities">
-                        <div>
-                            <dt>Games</dt>
-                            <dd>Ruffle/HTML5 · multiplayer · SWF tooling · live operations</dd>
-                        </div>
-                        <div>
-                            <dt>Interfaces</dt>
-                            <dd>React/TypeScript · neo-ui · motion · design systems</dd>
-                        </div>
-                        <div>
-                            <dt>Platforms</dt>
-                            <dd>Discord interactions · OAuth · Cloudflare Workers · Vercel</dd>
-                        </div>
-                    </dl>
+            <div class="object-popover social-popover" id="socialPanel" role="dialog" aria-label="Social profiles" hidden>
+                <div class="window-bar">
+                    <span class="x-mark" aria-hidden="true">𝕏</span>
+                    <span>x.com/neodevils</span>
+                    <button type="button" class="close-panel" aria-label="Close social profiles">×</button>
                 </div>
-
-                <div class="hero-visual" aria-label="Interactive project machine">
-                    <div class="scene" id="scene">
-                        <div class="hanging-tag" aria-hidden="true">
-                            <span>EST. 2022</span>
-                            <strong>NEO / MINESA</strong>
-                        </div>
-
-                        <div class="rack" aria-label="Project cartridges">
-                            <button class="cartridge active" type="button" data-project="dbr">
-                                <span>01</span>
-                                <strong>Games</strong>
-                                <small>DBR</small>
-                            </button>
-                            <button class="cartridge" type="button" data-project="neo-ui">
-                                <span>02</span>
-                                <strong>Interface</strong>
-                                <small>neo-ui</small>
-                            </button>
-                            <button class="cartridge" type="button" data-project="mini">
-                                <span>03</span>
-                                <strong>Platform</strong>
-                                <small>mini</small>
-                            </button>
-                            <button class="cartridge" type="button" data-project="kaeru">
-                                <span>04</span>
-                                <strong>Bot</strong>
-                                <small>Kaeru</small>
-                            </button>
-                            <button class="cartridge" type="button" data-project="wiki">
-                                <span>05</span>
-                                <strong>Wiki</strong>
-                                <small>DBR</small>
-                            </button>
-                        </div>
-
-                        <div class="machine" id="machine">
-                            <div class="machine-handle" aria-hidden="true"></div>
-                            <div class="machine-face">
-                                <div class="machine-topline">
-                                    <span>NEO SYSTEMS UNIT</span>
-                                    <span>REV. 2026</span>
-                                </div>
-                                <div class="screen">
-                                    <div class="screen-scanline" aria-hidden="true"></div>
-                                    <div class="screen-content" id="screen-content" aria-live="polite">
-                                        <span class="screen-kicker" id="screen-kicker">01 / GAME SYSTEM</span>
-                                        <h2 id="screen-title">Dungeon Blitz R</h2>
-                                        <p id="screen-copy">A fan revival rebuilt into a modern multiplayer HTML5 game with custom tooling, patches, live operations and a browser client.</p>
-                                        <a id="screen-link" href="https://dungeonblitzr.theminesa.studio/web" target="_blank" rel="noreferrer">open project ↗</a>
-                                    </div>
-                                </div>
-                                <div class="controls">
-                                    <button class="play-button" id="play-toggle" type="button" aria-pressed="true">
-                                        <span></span>
-                                        autoplay
-                                    </button>
-                                    <div class="dial" aria-hidden="true"><i></i></div>
-                                    <div class="meters" aria-hidden="true">
-                                        <i></i><i></i><i></i><i></i><i></i>
-                                    </div>
-                                </div>
-                                <div class="speaker" aria-hidden="true">
-                                    <span></span><span></span><span></span><span></span><span></span><span></span>
-                                    <span></span><span></span><span></span><span></span><span></span><span></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="floor-shadow" aria-hidden="true"></div>
-                    </div>
-                    <p class="visual-note">select a cartridge · move your pointer · original hand-coded artwork</p>
+                <div class="profile-preview">
+                    <div class="profile-banner"></div>
+                    <img src="./public/assets/images/memoji.webp" alt="" class="profile-avatar" />
+                    <strong>Neo</strong>
+                    <span>@neodevils</span>
+                    <nav aria-label="Profile sections"><b>Posts</b><span>Replies</span><span>Media</span></nav>
                 </div>
-            </section>
-
-            <section class="section featured" id="work" aria-labelledby="work-title">
-                <div class="section-heading">
-                    <p class="eyebrow">Selected work</p>
-                    <h2 id="work-title">Systems that made it out of the lab.</h2>
-                    <p>
-                        A focused cut from personal experiments and The Minesa Studios production work.
-                    </p>
-                </div>
-
-                <div class="work-grid">
-                    <article class="work-card large">
-                        <a href="https://dungeonblitzr.theminesa.studio/web" target="_blank" rel="noreferrer">
-                            <figure>
-                                <img src="./public/assets/images/project-dungeon-blitz.webp" alt="Dungeon Blitz R gameplay artwork" />
-                            </figure>
-                            <div class="work-copy">
-                                <span>Game revival · TypeScript · multiplayer</span>
-                                <h3>Dungeon Blitz R</h3>
-                                <p>Rebuilding the side-scrolling Flash MMO as a modern browser game: HTML5 client work, server fixes, asset pipelines, anti-cheat, and live operations.</p>
-                            </div>
-                        </a>
-                    </article>
-
-                    <article class="work-card">
-                        <a href="https://kaeru.theminesa.studio" target="_blank" rel="noreferrer">
-                            <figure>
-                                <img src="./public/assets/images/project-kaeru.webp" alt="Kaeru Discord bot interface" />
-                            </figure>
-                            <div class="work-copy">
-                                <span>Discord bot · AI workflows</span>
-                                <h3>Kaeru</h3>
-                                <p>Ticket management, translation, slang normalization, AI summaries and key-point extraction for busy communities.</p>
-                            </div>
-                        </a>
-                    </article>
-
-                    <article class="work-card art-card neo-card">
-                        <a href="https://neo-ui.theminesa.studio" target="_blank" rel="noreferrer">
-                            <figure aria-hidden="true">
-                                <div class="mini-window">
-                                    <i></i><i></i><i></i>
-                                    <strong>session-item</strong>
-                                    <span></span>
-                                    <span></span>
-                                </div>
-                            </figure>
-                            <div class="work-copy">
-                                <span>UI library · React · TypeScript</span>
-                                <h3>neo-ui</h3>
-                                <p>A copy-paste component registry with production-measured primitives, session UI blocks and a public showcase.</p>
-                            </div>
-                        </a>
-                    </article>
-
-                    <article class="work-card art-card mini-card">
-                        <a href="https://mini-interactions.theminesa.studio" target="_blank" rel="noreferrer">
-                            <figure aria-hidden="true">
-                                <div class="interaction-lines">
-                                    <span>POST /interactions</span>
-                                    <span>verify signature</span>
-                                    <span>route command</span>
-                                </div>
-                            </figure>
-                            <div class="work-copy">
-                                <span>Edge runtime · Discord infrastructure</span>
-                                <h3>mini-interactions</h3>
-                                <p>Type-safe Discord interaction tooling for serverless bots, command routing, OAuth, components and REST helpers.</p>
-                            </div>
-                        </a>
-                    </article>
-
-                    <article class="work-card art-card presence-card">
-                        <div class="work-static">
-                            <figure aria-hidden="true">
-                                <div class="presence-orb"></div>
-                            </figure>
-                            <div class="work-copy">
-                                <span>Cloudflare Workers · D1 · OAuth · private production system</span>
-                                <h3>Discord Custom Presence</h3>
-                                <p>Persistent rich-presence cards powered by headless sessions, cron refreshes and HTTP interactions.</p>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="work-card art-card wiki-card">
-                        <a href="https://wiki.dungeonblitzr.theminesa.studio" target="_blank" rel="noreferrer">
-                            <figure aria-hidden="true">
-                                <div class="wiki-table">
-                                    <i></i><i></i><i></i><i></i><i></i><i></i>
-                                </div>
-                            </figure>
-                            <div class="work-copy">
-                                <span>Static wiki · game data · Cloudflare</span>
-                                <h3>Dungeon Blitz R Wiki</h3>
-                                <p>A crawlable, server-independent wiki using extracted SWF artwork and prerendered interactive tables.</p>
-                            </div>
-                        </a>
-                    </article>
-
-                    <article class="work-card art-card studio-card">
-                        <a href="https://theminesa.studio" target="_blank" rel="noreferrer">
-                            <figure aria-hidden="true">
-                                <div class="studio-mark">
-                                    <span>The</span>
-                                    <strong>Minesa</strong>
-                                    <span>Studios</span>
-                                </div>
-                            </figure>
-                            <div class="work-copy">
-                                <span>Studio home · web presence</span>
-                                <h3>The Minesa Studios</h3>
-                                <p>The public home for the studio's games, Discord platforms, packages and community infrastructure.</p>
-                            </div>
-                        </a>
-                    </article>
-                </div>
-            </section>
-
-            <section class="section timeline-section" id="timeline" aria-labelledby="timeline-title">
-                <div class="section-heading compact">
-                    <p class="eyebrow">Timeline</p>
-                    <h2 id="timeline-title">Four years of small experiments becoming production systems.</h2>
-                </div>
-                <div class="timeline">
-                    <article>
-                        <time>2022</time>
-                        <div>
-                            <h3>Discord bots and first public tools</h3>
-                            <p>Ita, Octodevil, aoi.js templates and a mobile-friendly GitHub dark themed editor.</p>
-                        </div>
-                    </article>
-                    <article>
-                        <time>2023</time>
-                        <div>
-                            <h3>Interface studies</h3>
-                            <p>CSS interaction cards, canvas-generated CAH cards and early visual experiments.</p>
-                        </div>
-                    </article>
-                    <article>
-                        <time>2024</time>
-                        <div>
-                            <h3>Personal systems</h3>
-                            <p>The first version of this portfolio, profile cards and small front-end prototypes.</p>
-                        </div>
-                    </article>
-                    <article>
-                        <time>2025</time>
-                        <div>
-                            <h3>The Minesa Studios takes shape</h3>
-                            <p>Kaeru, mini-interactions, ThreadMail, linked roles, SVG tooling and the Dungeon Blitz operations bot.</p>
-                        </div>
-                    </article>
-                    <article class="current">
-                        <time>2026</time>
-                        <div>
-                            <h3>Game platforms in production</h3>
-                            <p>Dungeon Blitz R, neo-ui, the wiki, custom presence, Discord Activities, Ruffle work and the public Minesa websites.</p>
-                        </div>
-                    </article>
-                </div>
-            </section>
-
-            <section class="section archive-section" id="archive" aria-labelledby="archive-title">
-                <div class="section-heading compact">
-                    <p class="eyebrow">Archive</p>
-                    <h2 id="archive-title">A compressed index of the workbench.</h2>
-                </div>
-                <div class="archive-list">
-                    <a href="https://dungeonblitzr.theminesa.studio/web" target="_blank" rel="noreferrer">
-                        <span>2026</span><strong>Dungeon Blitz R</strong><em>multiplayer game revival</em><i>↗</i>
-                    </a>
-                    <div class="static-row">
-                        <span>2026</span><strong>ruffle-dungeon-blitz</strong><em>private Flash emulator fork for DBR</em><i>•</i>
-                    </div>
-                    <a href="https://neo-ui.theminesa.studio" target="_blank" rel="noreferrer">
-                        <span>2026</span><strong>neo-ui</strong><em>React component registry</em><i>↗</i>
-                    </a>
-                    <a href="https://github.com/theminesastudios/mini-interactions" target="_blank" rel="noreferrer">
-                        <span>2025</span><strong>mini-interactions</strong><em>edge Discord interaction framework</em><i>↗</i>
-                    </a>
-                    <a href="https://github.com/theminesastudios/thread-mail-discord" target="_blank" rel="noreferrer">
-                        <span>2025</span><strong>ThreadMail</strong><em>serverless modmail threads</em><i>↗</i>
-                    </a>
-                    <a href="https://github.com/Neodevils/commando-2-discord-activity" target="_blank" rel="noreferrer">
-                        <span>2026</span><strong>Commando 2 Discord Activity</strong><em>Ruffle game with mobile controls</em><i>↗</i>
-                    </a>
-                    <a href="https://github.com/Neodevils/discord-fireboy-and-watergirl-multiplayer" target="_blank" rel="noreferrer">
-                        <span>2026</span><strong>Fireboy & Watergirl</strong><em>Discord multiplayer wrapper</em><i>↗</i>
-                    </a>
-                    <a href="https://github.com/Neodevils/discord-keyholder-app" target="_blank" rel="noreferrer">
-                        <span>2026</span><strong>Discord Keyholder</strong><em>interactive server mini-app</em><i>↗</i>
-                    </a>
-                </div>
-            </section>
-
-            <section class="contact-section" id="contact" aria-labelledby="contact-title">
-                <p class="eyebrow">Contact</p>
-                <h2 id="contact-title">Have a game, bot, interface or impossible prototype in mind?</h2>
-                <a class="contact-link" href="mailto:neodevils_contact@icloud.com?subject=Project%20discussion">neodevils_contact@icloud.com</a>
-                <div class="socials" aria-label="Social links">
+                <div class="social-links">
+                    <a href="https://x.com/neodevils" target="_blank" rel="noreferrer">X / Twitter</a>
                     <a href="https://github.com/Neodevils" target="_blank" rel="noreferrer">GitHub</a>
-                    <a href="https://figma.com/@neodevils" target="_blank" rel="noreferrer">Figma</a>
-                    <a href="https://twitter.com/neodevils_" target="_blank" rel="noreferrer">X / Twitter</a>
-                    <a href="./pages/card.html">Card</a>
+                    <a href="mailto:neodevils_contact@icloud.com">Email</a>
                 </div>
-                <p class="colophon">
-                    Visual study references: kaynxu.com, teki.gg and portfolio.atom63.io. This implementation uses original hand-coded artwork;
-                    Kayn Xu's referenced backpack object is credited by its maker to FOXBAT DYNAMICS.
-                </p>
+            </div>
+
+            <div class="object-popover kit-popover" id="kitPanel" role="dialog" aria-label="Project Kit" hidden>
+                <div class="kit-head">
+                    <span>PROJECT KIT</span>
+                    <button type="button" class="close-panel" aria-label="Close Project Kit">×</button>
+                </div>
+                <div class="kit-list">
+                    <a href="https://dungeonblitzr.theminesa.studio/web" target="_blank" rel="noreferrer">
+                        <span>01</span><strong>Dungeon Blitz R</strong><em>Flash-era MMO revival</em>
+                    </a>
+                    <a href="https://neo-ui.theminesa.studio" target="_blank" rel="noreferrer">
+                        <span>02</span><strong>neo-ui</strong><em>React component registry</em>
+                    </a>
+                    <a href="https://mini-interactions.theminesa.studio" target="_blank" rel="noreferrer">
+                        <span>03</span><strong>mini-interactions</strong><em>edge interaction demos</em>
+                    </a>
+                    <div>
+                        <span>04</span><strong>Kaeru</strong><em>private Discord community bot</em>
+                    </div>
+                    <div>
+                        <span>05</span><strong>Discord Custom Presence</strong><em>private presence platform</em>
+                    </div>
+                </div>
+            </div>
+
+            <div class="object-popover charm-popover" id="charmPanel" role="dialog" aria-label="Kaeru keytag" hidden>
+                <div class="kit-head">
+                    <span>KEYTAG</span>
+                    <button type="button" class="close-panel" aria-label="Close keytag">×</button>
+                </div>
+                <p><strong>Kaeru</strong> began as a small Discord utility and grew into a moderation, automation and community operations bot.</p>
+            </div>
+
+            <p class="drag-hint">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-2.4 1.1-4 2.5-4 4s1.6 2.9 4 4M17 8c2.4 1.1 4 2.5 4 4s-1.6 2.9-4 4M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/></svg>
+                Drag to rotate
+            </p>
+
+            <button class="back-to-bag" type="button" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                Back to bag
+            </button>
+
+            <div class="stage-controls" aria-label="Backpack controls">
+                <button type="button" data-action="kit" aria-label="Project Kit pouch">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM8 8V5h8v3M4 13h16"/></svg>
+                </button>
+                <button type="button" data-action="social" aria-label="Social patch">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4zM8 10h8M8 13h5"/></svg>
+                </button>
+                <button type="button" data-action="back" aria-label="Rotate to the back">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M7 4v16M17 4v16"/></svg>
+                </button>
+                <button type="button" data-action="zoom" aria-label="Zoom in">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M8 10h4M10 8v4"/></svg>
+                </button>
+                <button type="button" data-action="reset" aria-label="Reset view">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 10V4m0 6h6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <main>
+            <h1 data-en="I'm Neo. I design and build game systems." data-tr="Ben Neo. Oyun sistemleri tasarlayıp geliştiriyorum. Oyunlar, Discord ve tasarım alanlarında çalışıyorum.">
+                I'm Neo. I design and build game systems.<br />
+                <span data-en="I work across" data-tr="Oyunlar,">I work across</span>
+                <em class="word-chip">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 2l-1-1H9l-1 1a4 4 0 0 1-7-2v-1a5 5 0 0 1 5-5zM7 12v4M5 14h4M16 12h.1M19 14h.1"/></svg>
+                    games</em>,
+                <em class="word-chip">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4zM8 9h8M8 12h5"/></svg>
+                    Discord</em>
+                and
+                <em class="word-chip">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16zM13 7l3 3"/></svg>
+                    design</em>.
+            </h1>
+
+            <section class="about" aria-labelledby="about-title">
+                <h2 id="about-title" data-en="About" data-tr="Hakkında">About</h2>
+                <p data-en="I'm a designer-developer based in Türkiye and the founder of The Minesa Studios, where I turn nostalgic games, Discord tools and interface ideas into working products." data-tr="Türkiye merkezli bir tasarımcı-geliştiriciyim ve nostaljik oyunları, Discord araçlarını ve arayüz fikirlerini çalışan ürünlere dönüştürdüğüm The Minesa Studios'un kurucusuyum.">I'm a designer-developer based in Türkiye and the founder of <strong>The Minesa Studios</strong>, where I turn nostalgic games, Discord tools and interface ideas into working products.</p>
+                <p data-en="I'm currently leading Dungeon Blitz R, a revival of a lost Flash MMO, alongside neo-ui, mini-interactions, Kaeru and private Discord infrastructure." data-tr="Şu anda kaybolmuş bir Flash MMO'sunun yeniden canlandırılması olan Dungeon Blitz R ile neo-ui, mini-interactions, Kaeru ve özel Discord altyapıları üzerinde çalışıyorum.">I'm currently leading <strong>Dungeon Blitz R</strong>, a revival of a lost Flash MMO, alongside <strong>neo-ui</strong>, <strong>mini-interactions</strong>, <strong>Kaeru</strong> and private Discord infrastructure.</p>
+                <p data-en="I started with Discord bots and small web experiments. Somewhere along the way, that became a studio practice: preserving game worlds, shipping production systems and designing the interfaces around them." data-tr="Discord botları ve küçük web denemeleriyle başladım. Zamanla bu, oyun dünyalarını koruyan, üretim sistemleri yayınlayan ve etraflarındaki arayüzleri tasarlayan bir stüdyo pratiğine dönüştü.">I started with Discord bots and small web experiments. Somewhere along the way, that became a studio practice: preserving game worlds, shipping production systems and designing the interfaces around them.</p>
             </section>
+
+            <section class="stack" aria-labelledby="stack-title">
+                <h2 id="stack-title" data-en="Stack" data-tr="Yetkinlikler">Stack</h2>
+                <dl>
+                    <div>
+                        <dt data-en="Games" data-tr="Oyunlar">Games</dt>
+                        <dd>Ruffle · HTML5 · multiplayer · SWF tooling · live operations</dd>
+                    </div>
+                    <div>
+                        <dt data-en="Code" data-tr="Kod">Code</dt>
+                        <dd>TypeScript · React · Discord interactions · Cloudflare · Vercel</dd>
+                    </div>
+                    <div>
+                        <dt data-en="Design" data-tr="Tasarım">Design</dt>
+                        <dd>Visual identity · UI design · interaction · motion · editorial systems</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <footer aria-label="Social links and actions">
+                <a href="https://x.com/neodevils" target="_blank" rel="noreferrer" aria-label="X / Twitter">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 16M20 4 4 20"/></svg>
+                </a>
+                <a href="https://github.com/Neodevils" target="_blank" rel="noreferrer" aria-label="GitHub">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+                </a>
+                <a href="https://dungeonblitzr.theminesa.studio/web" target="_blank" rel="noreferrer" aria-label="Dungeon Blitz R">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h4m-2-2v4m8-1h.1M18 13h.1M7 8h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 2l-1-1H9l-1 1a4 4 0 0 1-7-2v-1a5 5 0 0 1 5-5z"/></svg>
+                </a>
+                <a href="https://neo-ui.theminesa.studio" target="_blank" rel="noreferrer" aria-label="neo-ui">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+                </a>
+                <a href="mailto:neodevils_contact@icloud.com" aria-label="Email Neo">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
+                </a>
+                <button type="button" class="replay" aria-label="Replay intro">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 10V4m0 6h6"/></svg>
+                </button>
+            </footer>
         </main>
 
-        <footer class="site-footer">
-            <span>© 2026 İbrahim “Neo” Güneş</span>
-            <span id="page-timer">you've been here for 0.00 seconds</span>
-        </footer>
-
-        <script src="./script.js"></script>
+        <script src="./script.js" defer></script>
     </body>
 </html>

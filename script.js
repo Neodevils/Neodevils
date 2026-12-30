@@ -1,151 +1,187 @@
-const projects = {
-    dbr: {
-        index: "01",
-        type: "GAME SYSTEM",
-        title: "Dungeon Blitz R",
-        copy: "A fan revival rebuilt into a modern multiplayer HTML5 game with custom tooling, patches, live operations and a browser client.",
-        link: "https://dungeonblitzr.theminesa.studio/web",
-    },
-    "neo-ui": {
-        index: "02",
-        type: "INTERFACE SYSTEM",
-        title: "neo-ui",
-        copy: "A production-measured React and TypeScript component registry: primitives, session blocks, timelines and a public showcase.",
-        link: "https://neo-ui.theminesa.studio",
-    },
-    mini: {
-        index: "03",
-        type: "EDGE PLATFORM",
-        title: "mini-interactions",
-        copy: "Type-safe Discord interactions for serverless bots: command routing, signature verification, OAuth, components and REST helpers.",
-        link: "https://mini-interactions.theminesa.studio",
-    },
-    kaeru: {
-        index: "04",
-        type: "COMMUNITY BOT",
-        title: "Kaeru",
-        copy: "Tickets, translation, slang normalization, AI summaries and key-point extraction packed into a focused Discord operations bot.",
-        link: "https://kaeru.theminesa.studio",
-    },
-    wiki: {
-        index: "05",
-        type: "GAME ARCHIVE",
-        title: "Dungeon Blitz R Wiki",
-        copy: "A static, crawlable game wiki using extracted SWF artwork, prerendered interactive tables and a same-origin asset cache.",
-        link: "https://wiki.dungeonblitzr.theminesa.studio",
-    },
+const stage = document.querySelector('.bag-stage');
+const bag = document.querySelector('#bagObject');
+const frames = {
+    front: bag.querySelector('.front'),
+    side: bag.querySelector('.side'),
+    back: bag.querySelector('.back'),
 };
+const panels = {
+    social: document.querySelector('#socialPanel'),
+    kit: document.querySelector('#kitPanel'),
+    charm: document.querySelector('#charmPanel'),
+};
+const backToBag = document.querySelector('.back-to-bag');
+const languageButton = document.querySelector('.language');
+const zoomButton = document.querySelector('[data-action="zoom"]');
 
-const cartridges = [...document.querySelectorAll(".cartridge")];
-const screenContent = document.querySelector("#screen-content");
-const screenKicker = document.querySelector("#screen-kicker");
-const screenTitle = document.querySelector("#screen-title");
-const screenCopy = document.querySelector("#screen-copy");
-const screenLink = document.querySelector("#screen-link");
-const playToggle = document.querySelector("#play-toggle");
-const scene = document.querySelector("#scene");
-const timer = document.querySelector("#page-timer");
+let angle = 0;
+let tilt = 0;
+let dragging = false;
+let startX = 0;
+let startY = 0;
+let startAngle = 0;
+let startTilt = 0;
+let moved = false;
+let zoomed = false;
 
-let activeProject = "dbr";
-let autoplay = true;
-let autoplayId;
-let startedAt = performance.now();
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const normalize = (value) => ((value % 360) + 360) % 360;
 
-function setProject(key, userInitiated = false) {
-    const project = projects[key];
-    if (!project) return;
+function rotationFrame(value) {
+    const n = normalize(value);
+    if (n < 45 || n >= 315) return { name: 'front', mirrored: false, center: n < 45 ? 0 : 360 };
+    if (n < 135) return { name: 'side', mirrored: false, center: 90 };
+    if (n < 225) return { name: 'back', mirrored: false, center: 180 };
+    return { name: 'side', mirrored: true, center: 270 };
+}
 
-    activeProject = key;
-
-    cartridges.forEach((cartridge) => {
-        cartridge.classList.toggle("active", cartridge.dataset.project === key);
+function renderRotation() {
+    const state = rotationFrame(angle);
+    Object.entries(frames).forEach(([name, frame]) => {
+        frame.classList.toggle('active', name === state.name);
+        frame.classList.toggle('mirrored', name === state.name && state.mirrored);
     });
 
-    screenKicker.textContent = `${project.index} / ${project.type}`;
-    screenTitle.textContent = project.title;
-    screenCopy.textContent = project.copy;
-    screenLink.href = project.link;
-    screenLink.textContent = `open ${project.title.toLowerCase()} ↗`;
-
-    screenContent.classList.remove("switching");
-    void screenContent.offsetWidth;
-    screenContent.classList.add("switching");
-
-    if (userInitiated) restartAutoplay();
+    const offset = clamp((angle - state.center) * 0.16, -7, 7);
+    bag.style.setProperty('--ry', `${offset}deg`);
+    bag.style.setProperty('--rx', `${clamp(tilt, -8, 8)}deg`);
+    bag.classList.toggle('turned', state.name !== 'front');
 }
 
-function cycleProject() {
-    const keys = Object.keys(projects);
-    const next = keys[(keys.indexOf(activeProject) + 1) % keys.length];
-    setProject(next);
-}
-
-function restartAutoplay() {
-    clearInterval(autoplayId);
-    if (autoplay) autoplayId = setInterval(cycleProject, 4600);
-}
-
-cartridges.forEach((cartridge) => {
-    cartridge.addEventListener("click", () => setProject(cartridge.dataset.project, true));
-});
-
-playToggle?.addEventListener("click", () => {
-    autoplay = !autoplay;
-    playToggle.setAttribute("aria-pressed", String(autoplay));
-    restartAutoplay();
-});
-
-restartAutoplay();
-
-if (scene && matchMedia("(pointer: fine)").matches) {
-    const visual = scene.closest(".hero-visual");
-    visual.addEventListener("pointermove", (event) => {
-        const rect = visual.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        scene.style.setProperty("--ry", `${x * 7}deg`);
-        scene.style.setProperty("--rx", `${y * -5}deg`);
+function closePanels() {
+    Object.values(panels).forEach((panel) => {
+        panel.hidden = true;
     });
+    backToBag.hidden = true;
+    stage.classList.remove('panel-open');
+}
 
-    visual.addEventListener("pointerleave", () => {
-        scene.style.setProperty("--ry", "0deg");
-        scene.style.setProperty("--rx", "0deg");
+function openPanel(name) {
+    Object.entries(panels).forEach(([key, panel]) => {
+        panel.hidden = key !== name;
     });
+    backToBag.hidden = false;
+    stage.classList.add('panel-open');
 }
 
-function updateTimer() {
-    if (!timer) return;
-    const seconds = (performance.now() - startedAt) / 1000;
-    timer.textContent = `you've been here for ${seconds.toFixed(2)} seconds`;
+function resetView() {
+    angle = 0;
+    tilt = 0;
+    zoomed = false;
+    stage.classList.remove('zoomed');
+    zoomButton.setAttribute('aria-label', 'Zoom in');
+    closePanels();
+    renderRotation();
 }
 
-setInterval(updateTimer, 47);
-updateTimer();
-
-const revealTargets = document.querySelectorAll(
-    ".section-heading, .work-card, .timeline article, .archive-list a, .contact-section"
-);
-
-revealTargets.forEach((target) => target.classList.add("reveal"));
-
-const observer = new IntersectionObserver(
-    (entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                observer.unobserve(entry.target);
-            }
-        });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px" }
-);
-
-revealTargets.forEach((target) => observer.observe(target));
-
-window.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    const keys = Object.keys(projects);
-    const direction = event.key === "ArrowRight" ? 1 : -1;
-    const next = keys[(keys.indexOf(activeProject) + direction + keys.length) % keys.length];
-    setProject(next, true);
+bag.addEventListener('pointerdown', (event) => {
+    moved = false;
+    if (event.target.closest('button')) return;
+    dragging = true;
+    startX = event.clientX;
+    startY = event.clientY;
+    startAngle = angle;
+    startTilt = tilt;
+    bag.setPointerCapture(event.pointerId);
+    stage.classList.add('dragging');
 });
+
+bag.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    angle = startAngle + dx * 0.48;
+    tilt = clamp(startTilt + dy * 0.035, -8, 8);
+    renderRotation();
+});
+
+function endDrag(event) {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove('dragging');
+    if (bag.hasPointerCapture(event.pointerId)) bag.releasePointerCapture(event.pointerId);
+}
+
+bag.addEventListener('pointerup', endDrag);
+bag.addEventListener('pointercancel', endDrag);
+
+bag.addEventListener('click', (event) => {
+    if (moved) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+}, true);
+
+document.querySelectorAll('[data-panel]').forEach((button) => {
+    button.addEventListener('click', () => openPanel(button.dataset.panel));
+});
+
+document.querySelectorAll('.close-panel').forEach((button) => {
+    button.addEventListener('click', closePanels);
+});
+
+backToBag.addEventListener('click', closePanels);
+
+document.querySelector('.stage-controls').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+
+    const action = button.dataset.action;
+    if (action === 'kit') openPanel('kit');
+    if (action === 'social') openPanel('social');
+    if (action === 'back') {
+        closePanels();
+        angle = 180;
+        renderRotation();
+    }
+    if (action === 'zoom') {
+        closePanels();
+        zoomed = !zoomed;
+        stage.classList.toggle('zoomed', zoomed);
+        button.setAttribute('aria-label', zoomed ? 'Zoom out' : 'Zoom in');
+    }
+    if (action === 'reset') resetView();
+});
+
+window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        closePanels();
+        return;
+    }
+    if (event.key === 'ArrowLeft') {
+        angle -= 45;
+        renderRotation();
+    }
+    if (event.key === 'ArrowRight') {
+        angle += 45;
+        renderRotation();
+    }
+});
+
+document.querySelector('.replay').addEventListener('click', () => {
+    resetView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    bag.style.animation = 'none';
+    bag.offsetHeight;
+    bag.style.animation = '';
+});
+
+const translatable = [...document.querySelectorAll('[data-tr]')].map((element) => ({
+    element,
+    english: element.innerHTML,
+    turkish: element.dataset.tr,
+}));
+let language = 'en';
+
+languageButton.addEventListener('click', () => {
+    language = language === 'en' ? 'tr' : 'en';
+    document.documentElement.lang = language;
+    translatable.forEach(({ element, english, turkish }) => {
+        element.innerHTML = language === 'tr' ? turkish : english;
+    });
+    languageButton.querySelector('span').style.opacity = language === 'tr' ? '1' : '0.58';
+    languageButton.querySelector('strong').style.opacity = language === 'en' ? '1' : '0.58';
+});
+
+renderRotation();
