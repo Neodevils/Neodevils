@@ -103,7 +103,7 @@ svg {
 
 .bag-object {
     --scale: 1;
-    --sx: 0.89;
+    --sx: 1;
     --rx: 0deg;
     --ry: 0deg;
     position: absolute;
@@ -183,24 +183,24 @@ svg {
 }
 
 .hotspot-social {
-    left: 12%;
-    top: 20.5%;
-    width: 39%;
-    height: 13%;
+    left: 59%;
+    top: 17%;
+    width: 35%;
+    height: 22%;
 }
 
 .hotspot-kit {
-    left: 38%;
-    top: 74%;
-    width: 26%;
-    height: 14%;
+    left: 8%;
+    top: 31%;
+    width: 49%;
+    height: 20%;
 }
 
 .hotspot-charm {
-    left: 76%;
-    top: 43%;
-    width: 23%;
-    height: 23%;
+    left: 58%;
+    top: 41%;
+    width: 36%;
+    height: 12%;
 }
 
 .object-popover {
@@ -528,11 +528,11 @@ footer button:focus-visible {
 main {
     position: relative;
     width: 50vw;
-    height: 100vh;
+    min-height: 100vh;
     padding: 86px 5.2vw;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
 }
 
 h1 {
@@ -675,9 +675,16 @@ footer svg {
     stroke-width: 1.65;
 }
 
-@media (min-width: 900px) {
-    body {
-        overflow: hidden;
+
+@media (min-width: 900px) and (max-height: 850px) {
+    main {
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+
+    .about {
+        margin-top: 64px;
+        margin-bottom: 56px;
     }
 }
 
@@ -708,7 +715,7 @@ footer svg {
     .bag-object {
         top: 48%;
         height: min(86%, 420px);
-        --sx: 0.96;
+        --sx: 1;
     }
 
     .bag-stage.zoomed .bag-object {

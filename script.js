@@ -76,17 +76,15 @@ function resetView() {
 
 bag.addEventListener('pointerdown', (event) => {
     moved = false;
-    if (event.target.closest('button')) return;
     dragging = true;
     startX = event.clientX;
     startY = event.clientY;
     startAngle = angle;
     startTilt = tilt;
-    bag.setPointerCapture(event.pointerId);
     stage.classList.add('dragging');
 });
 
-bag.addEventListener('pointermove', (event) => {
+window.addEventListener('pointermove', (event) => {
     if (!dragging) return;
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
@@ -100,11 +98,10 @@ function endDrag(event) {
     if (!dragging) return;
     dragging = false;
     stage.classList.remove('dragging');
-    if (bag.hasPointerCapture(event.pointerId)) bag.releasePointerCapture(event.pointerId);
 }
 
-bag.addEventListener('pointerup', endDrag);
-bag.addEventListener('pointercancel', endDrag);
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
 
 bag.addEventListener('click', (event) => {
     if (moved) {

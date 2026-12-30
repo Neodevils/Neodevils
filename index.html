@@ -17,24 +17,24 @@
         <link
             href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap"
             rel="stylesheet" />
-        <link rel="preload" as="image" href="./public/assets/images/neo-backpack.webp" />
+        <link rel="preload" as="image" href="./public/assets/images/neo-laptop.webp" />
         <link rel="stylesheet" href="./styles.css" />
         <link rel="icon" href="./public/assets/images/memoji.webp" />
     </head>
 
     <body>
-        <section class="bag-stage" aria-label="Explore Neo's interactive backpack">
+        <section class="bag-stage" aria-label="Explore Neo's interactive laptop">
             <button class="language" type="button" aria-label="Switch language"><span>TR</span><strong>EN</strong></button>
 
             <div class="bag-object" id="bagObject">
-                <img class="frame front active" src="./public/assets/images/neo-backpack.webp" alt="Black tactical backpack with social and Project Kit patches" draggable="false" />
-                <img class="frame side" src="./public/assets/images/neo-backpack-side.webp" alt="" draggable="false" />
-                <img class="frame back" src="./public/assets/images/neo-backpack-back.webp" alt="" draggable="false" />
+                <img class="frame front active" src="./public/assets/images/neo-laptop.webp" alt="Open matte black laptop displaying Neo's portfolio interface" draggable="false" />
+                <img class="frame side" src="./public/assets/images/neo-laptop-side.webp" alt="" draggable="false" />
+                <img class="frame back" src="./public/assets/images/neo-laptop-back.webp" alt="" draggable="false" />
                 <div class="floor-shadow" aria-hidden="true"></div>
 
                 <button class="hotspot hotspot-social" type="button" data-panel="social" aria-label="Social profiles and email"></button>
                 <button class="hotspot hotspot-kit" type="button" data-panel="kit" aria-label="Open Project Kit"></button>
-                <button class="hotspot hotspot-charm" type="button" data-panel="charm" aria-label="Open the Kaeru keytag"></button>
+                <button class="hotspot hotspot-charm" type="button" data-panel="charm" aria-label="Open build notes"></button>
             </div>
 
             <div class="object-popover social-popover" id="socialPanel" role="dialog" aria-label="Social profiles" hidden>
@@ -81,12 +81,12 @@
                 </div>
             </div>
 
-            <div class="object-popover charm-popover" id="charmPanel" role="dialog" aria-label="Kaeru keytag" hidden>
+            <div class="object-popover charm-popover" id="charmPanel" role="dialog" aria-label="Build notes" hidden>
                 <div class="kit-head">
-                    <span>KEYTAG</span>
-                    <button type="button" class="close-panel" aria-label="Close keytag">×</button>
+                    <span>BUILD NOTES</span>
+                    <button type="button" class="close-panel" aria-label="Close build notes">×</button>
                 </div>
-                <p><strong>Kaeru</strong> began as a small Discord utility and grew into a moderation, automation and community operations bot.</p>
+                <p><strong>Every project starts as a small experiment.</strong> The screen carries the same pattern: prototype, production system, then the interface and operations around it.</p>
             </div>
 
             <p class="drag-hint">
@@ -96,14 +96,14 @@
 
             <button class="back-to-bag" type="button" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
-                Back to bag
+                Back to laptop
             </button>
 
-            <div class="stage-controls" aria-label="Backpack controls">
-                <button type="button" data-action="kit" aria-label="Project Kit pouch">
+            <div class="stage-controls" aria-label="Laptop controls">
+                <button type="button" data-action="kit" aria-label="Open project cards">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM8 8V5h8v3M4 13h16"/></svg>
                 </button>
-                <button type="button" data-action="social" aria-label="Social patch">
+                <button type="button" data-action="social" aria-label="Open social panel">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4zM8 10h8M8 13h5"/></svg>
                 </button>
                 <button type="button" data-action="back" aria-label="Rotate to the back">
