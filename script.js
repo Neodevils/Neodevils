@@ -369,19 +369,23 @@ function createHorizontalTextureDecal(width, depth, texture) {
     return decal;
 }
 
-function createRoundedHorizontalPlane(width, depth, radius, material) {
+function roundedRectanglePath(target, width, depth, radius) {
     const x = -width / 2;
     const y = -depth / 2;
-    const shape = new THREE.Shape();
-    shape.moveTo(x + radius, y);
-    shape.lineTo(x + width - radius, y);
-    shape.quadraticCurveTo(x + width, y, x + width, y + radius);
-    shape.lineTo(x + width, y + depth - radius);
-    shape.quadraticCurveTo(x + width, y + depth, x + width - radius, y + depth);
-    shape.lineTo(x + radius, y + depth);
-    shape.quadraticCurveTo(x, y + depth, x, y + depth - radius);
-    shape.lineTo(x, y + radius);
-    shape.quadraticCurveTo(x, y, x + radius, y);
+    target.moveTo(x + radius, y);
+    target.lineTo(x + width - radius, y);
+    target.quadraticCurveTo(x + width, y, x + width, y + radius);
+    target.lineTo(x + width, y + depth - radius);
+    target.quadraticCurveTo(x + width, y + depth, x + width - radius, y + depth);
+    target.lineTo(x + radius, y + depth);
+    target.quadraticCurveTo(x, y + depth, x, y + depth - radius);
+    target.lineTo(x, y + radius);
+    target.quadraticCurveTo(x, y, x + radius, y);
+    return target;
+}
+
+function createRoundedHorizontalPlane(width, depth, radius, material) {
+    const shape = roundedRectanglePath(new THREE.Shape(), width, depth, radius);
     const geometry = new THREE.ShapeGeometry(shape, 12);
     geometry.rotateX(-Math.PI / 2);
     return new THREE.Mesh(geometry, material);
@@ -553,7 +557,7 @@ function addLaptopDecals(laptop) {
         if (lid) {
             const bezelMaterial = new THREE.MeshBasicMaterial({ color: 0x050608, side: THREE.DoubleSide, toneMapped: false });
             const bezel = createRoundedHorizontalPlane(0.31, 0.208, 0.018, bezelMaterial);
-            bezel.position.set(0, 0.00034, 0.116);
+            bezel.position.set(0, -0.0002, 0.1195);
             lid.add(bezel);
         }
 
@@ -591,7 +595,7 @@ function addLaptopDecals(laptop) {
 }
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(34, 2 / 3, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(34, 2 / 3, 1, 50);
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
 renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -676,6 +680,7 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
         screenDisplay.texture.flipY = false;
         screenDisplay.update(performance.now());
         screen.material = new THREE.MeshBasicMaterial({ map: screenDisplay.texture, toneMapped: false });
+        screen.position.y -= 0.0006;
     }
 
     const decalAnchors = addLaptopDecals(laptop);
@@ -693,7 +698,7 @@ loader.load('./public/assets/models/laptop.glb', (gltf) => {
     const center = bounds.getCenter(new THREE.Vector3());
     const scale = 3.55 / size.x;
     laptop.scale.setScalar(scale);
-    laptop.position.set((-center.x * scale) + 0.45, (-center.y * scale) + 0.12, -center.z * scale);
+    laptop.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
     laptop.rotation.y = -0.18;
     laptop.rotation.z = -0.035;
     spin.add(laptop);
@@ -746,33 +751,60 @@ function measureLaptopProjection() {
     return { minX, maxX, minY, maxY };
 }
 
-function fitLaptopToStage() {
-    spin.position.set(0, 0, 0);
+let laptopScaleKey = '';
+function updateRotationInvariantScale() {
     if (!laptopFitCorners) {
         spin.scale.setScalar(1);
         return;
     }
 
-    let scale = 1;
+    const key = `${camera.aspect.toFixed(4)}:${camera.zoom.toFixed(4)}`;
+    if (key === laptopScaleKey) return;
+    laptopScaleKey = key;
+
+    const currentRotationX = spin.rotation.x;
+    const currentRotationY = spin.rotation.y;
+    const currentPosition = spin.position.clone();
+    const zoomAmount = clamp((camera.zoom - 1) / 0.32, 0, 1);
+    const widthLimit = 1.72 + (zoomAmount * 0.18);
+    const heightLimit = 1.2 + (zoomAmount * 0.14);
+    let scale = Math.max(spin.scale.x, 0.12);
+
+    spin.position.set(0, 0, 0);
     for (let iteration = 0; iteration < 4; iteration += 1) {
+        let maxWidth = 0;
+        let maxHeight = 0;
         spin.scale.setScalar(scale);
-        const projected = measureLaptopProjection();
-        const width = projected.maxX - projected.minX;
-        const height = projected.maxY - projected.minY;
-        const zoomAmount = clamp((camera.zoom - 1) / 0.32, 0, 1);
-        const widthLimit = 1.72 + (zoomAmount * 0.18);
-        const heightLimit = 1.2 + (zoomAmount * 0.14);
-        const fit = Math.min(widthLimit / width, heightLimit / height);
+        for (let degrees = 0; degrees < 360; degrees += 15) {
+            [-10, 0, 10].forEach((tiltDegrees) => {
+                spin.rotation.y = THREE.MathUtils.degToRad(degrees);
+                spin.rotation.x = THREE.MathUtils.degToRad(tiltDegrees);
+                const projected = measureLaptopProjection();
+                maxWidth = Math.max(maxWidth, projected.maxX - projected.minX);
+                maxHeight = Math.max(maxHeight, projected.maxY - projected.minY);
+            });
+        }
+        const fit = Math.min(widthLimit / maxWidth, heightLimit / maxHeight);
         if (fit > 0.985 && fit < 1.015) break;
         scale *= fit * 0.985;
     }
+
     spin.scale.setScalar(scale);
+    spin.rotation.x = currentRotationX;
+    spin.rotation.y = currentRotationY;
+    spin.position.copy(currentPosition);
+}
+
+function fitLaptopToStage() {
+    spin.position.set(0, 0, 0);
+    updateRotationInvariantScale();
 
     const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
     const ndcYToWorld = Math.tan(halfFov) * 9.5 / camera.zoom;
     const ndcXToWorld = ndcYToWorld * camera.aspect;
     for (let iteration = 0; iteration < 4; iteration += 1) {
         const projected = measureLaptopProjection();
+        if (!projected) return;
         const centerX = (projected.minX + projected.maxX) * 0.5;
         const centerY = (projected.minY + projected.maxY) * 0.5;
         if (Math.abs(centerX) < 0.01 && Math.abs(centerY) < 0.01) break;
