@@ -129,7 +129,17 @@ svg {
     height: min(95vh, 930px);
 }
 
-.frame {
+#laptopCanvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+.frame-unused-never-match {
     position: absolute;
     inset: 0;
     z-index: 2;
@@ -151,17 +161,6 @@ svg {
     transform: rotateX(var(--rx)) rotateY(var(--ry)) scaleX(-1);
 }
 
-.floor-shadow {
-    position: absolute;
-    z-index: 1;
-    left: 12%;
-    right: 12%;
-    bottom: -3.5%;
-    height: 7%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0) 68%);
-    filter: blur(8px);
-}
 
 .hotspot {
     position: absolute;
@@ -183,24 +182,24 @@ svg {
 }
 
 .hotspot-social {
-    left: 59%;
-    top: 17%;
-    width: 35%;
-    height: 22%;
+    left: 58%;
+    top: 27%;
+    width: 36%;
+    height: 28%;
 }
 
 .hotspot-kit {
-    left: 8%;
-    top: 31%;
-    width: 49%;
-    height: 20%;
+    left: 18%;
+    top: 35%;
+    width: 39%;
+    height: 24%;
 }
 
 .hotspot-charm {
-    left: 58%;
-    top: 41%;
-    width: 36%;
-    height: 12%;
+    left: 59%;
+    top: 47%;
+    width: 35%;
+    height: 15%;
 }
 
 .object-popover {

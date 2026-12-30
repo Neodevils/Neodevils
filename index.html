@@ -17,7 +17,6 @@
         <link
             href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap"
             rel="stylesheet" />
-        <link rel="preload" as="image" href="./public/assets/images/neo-laptop.webp" />
         <link rel="stylesheet" href="./styles.css" />
         <link rel="icon" href="./public/assets/images/memoji.webp" />
     </head>
@@ -27,10 +26,7 @@
             <button class="language" type="button" aria-label="Switch language"><span>TR</span><strong>EN</strong></button>
 
             <div class="bag-object" id="bagObject">
-                <img class="frame front active" src="./public/assets/images/neo-laptop.webp" alt="Open matte black laptop displaying Neo's portfolio interface" draggable="false" />
-                <img class="frame side" src="./public/assets/images/neo-laptop-side.webp" alt="" draggable="false" />
-                <img class="frame back" src="./public/assets/images/neo-laptop-back.webp" alt="" draggable="false" />
-                <div class="floor-shadow" aria-hidden="true"></div>
+                <canvas id="laptopCanvas" aria-label="Interactive 3D laptop displaying Neo's portfolio interface"></canvas>
 
                 <button class="hotspot hotspot-social" type="button" data-panel="social" aria-label="Social profiles and email"></button>
                 <button class="hotspot hotspot-kit" type="button" data-panel="kit" aria-label="Open Project Kit"></button>
@@ -181,6 +177,6 @@
             </footer>
         </main>
 
-        <script src="./script.js" defer></script>
+        <script type="module" src="./script.js"></script>
     </body>
 </html>
