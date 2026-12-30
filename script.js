@@ -1,4 +1,7 @@
-import * as THREE from './public/vendor/three.module.min.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const stage = document.querySelector('.bag-stage');
 const bag = document.querySelector('#bagObject');
@@ -24,47 +27,6 @@ let zoomed = false;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const normalize = (value) => ((value % 360) + 360) % 360;
-
-function roundedRectPath(width, height, radius) {
-    const x = -width / 2;
-    const y = -height / 2;
-    const shape = new THREE.Shape();
-    shape.moveTo(x + radius, y);
-    shape.lineTo(x + width - radius, y);
-    shape.quadraticCurveTo(x + width, y, x + width, y + radius);
-    shape.lineTo(x + width, y + height - radius);
-    shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-    shape.lineTo(x + radius, y + height);
-    shape.quadraticCurveTo(x, y + height, x, y + height - radius);
-    shape.lineTo(x, y + radius);
-    shape.quadraticCurveTo(x, y, x + radius, y);
-    return shape;
-}
-
-function horizontalRoundedBox(width, depth, height, radius, material) {
-    const geometry = new THREE.ExtrudeGeometry(roundedRectPath(width, depth, radius), {
-        depth: height,
-        bevelEnabled: true,
-        bevelThickness: 0.025,
-        bevelSize: 0.025,
-        bevelSegments: 3,
-    });
-    geometry.rotateX(Math.PI / 2);
-    geometry.center();
-    return new THREE.Mesh(geometry, material);
-}
-
-function verticalRoundedPanel(width, height, depth, radius, material) {
-    const geometry = new THREE.ExtrudeGeometry(roundedRectPath(width, height, radius), {
-        depth,
-        bevelEnabled: true,
-        bevelThickness: 0.018,
-        bevelSize: 0.018,
-        bevelSegments: 3,
-    });
-    geometry.center();
-    return new THREE.Mesh(geometry, material);
-}
 
 function roundCanvasRect(context, x, y, width, height, radius) {
     context.beginPath();
@@ -227,95 +189,6 @@ function createScreenTexture() {
     return texture;
 }
 
-function createLaptop() {
-    const group = new THREE.Group();
-    const aluminum = new THREE.MeshStandardMaterial({ color: 0x34373e, metalness: 0.72, roughness: 0.31 });
-    const darkAluminum = new THREE.MeshStandardMaterial({ color: 0x20232a, metalness: 0.68, roughness: 0.38 });
-    const black = new THREE.MeshStandardMaterial({ color: 0x050608, metalness: 0.2, roughness: 0.48 });
-    const keyMaterial = new THREE.MeshStandardMaterial({ color: 0x171a21, metalness: 0.1, roughness: 0.56 });
-    const trackpadMaterial = new THREE.MeshStandardMaterial({ color: 0x30333a, metalness: 0.5, roughness: 0.34 });
-
-    const base = horizontalRoundedBox(4.9, 3.35, 0.18, 0.16, aluminum);
-    base.position.set(0, 0, 0.24);
-    base.castShadow = true;
-    base.receiveShadow = true;
-    group.add(base);
-
-    const keyboardWell = horizontalRoundedBox(4.34, 1.55, 0.026, 0.09, darkAluminum);
-    keyboardWell.position.set(0, 0.105, -0.18);
-    keyboardWell.receiveShadow = true;
-    group.add(keyboardWell);
-
-    const keyGeometry = new THREE.BoxGeometry(0.235, 0.035, 0.19);
-    const keys = new THREE.InstancedMesh(keyGeometry, keyMaterial, 70);
-    const matrix = new THREE.Matrix4();
-    let keyIndex = 0;
-    for (let row = 0; row < 5; row += 1) {
-        for (let col = 0; col < 14; col += 1) {
-            const widthOffset = row === 4 && col > 9 ? 0.04 : 0;
-            matrix.makeTranslation((col - 6.5) * 0.29, 0.145, -0.76 + row * 0.27 + widthOffset);
-            keys.setMatrixAt(keyIndex, matrix);
-            keyIndex += 1;
-        }
-    }
-    keys.castShadow = true;
-    keys.receiveShadow = true;
-    group.add(keys);
-
-    const trackpad = horizontalRoundedBox(1.55, 1.02, 0.022, 0.08, trackpadMaterial);
-    trackpad.position.set(0, 0.112, 1.08);
-    trackpad.receiveShadow = true;
-    group.add(trackpad);
-
-    const hingeMaterial = new THREE.MeshStandardMaterial({ color: 0x0d0e11, metalness: 0.7, roughness: 0.28 });
-    const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 4.35, 32), hingeMaterial);
-    hinge.rotation.z = Math.PI / 2;
-    hinge.position.set(0, 0.11, -1.42);
-    hinge.castShadow = true;
-    group.add(hinge);
-
-    const screenGroup = new THREE.Group();
-    screenGroup.position.set(0, 0.08, -1.43);
-    screenGroup.rotation.x = -0.2;
-    group.add(screenGroup);
-
-    const lid = verticalRoundedPanel(4.9, 3.08, 0.12, 0.15, aluminum);
-    lid.position.set(0, 1.58, 0);
-    lid.castShadow = true;
-    lid.receiveShadow = true;
-    screenGroup.add(lid);
-
-    const bezel = verticalRoundedPanel(4.68, 2.86, 0.035, 0.11, black);
-    bezel.position.set(0, 1.58, 0.078);
-    screenGroup.add(bezel);
-
-    const display = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.19, 2.62),
-        new THREE.MeshBasicMaterial({ map: createScreenTexture(), toneMapped: false })
-    );
-    display.position.set(0, 1.56, 0.132);
-    screenGroup.add(display);
-
-    const cameraDot = new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), new THREE.MeshBasicMaterial({ color: 0x111827 }));
-    cameraDot.position.set(0, 2.91, 0.134);
-    screenGroup.add(cameraDot);
-
-    const screenGlow = new THREE.PointLight(0x6577ff, 1.2, 5.2);
-    screenGlow.position.set(0, 1.6, 0.7);
-    screenGroup.add(screenGlow);
-
-    const portMaterial = new THREE.MeshBasicMaterial({ color: 0x050505 });
-    [-0.65, -0.25].forEach((z) => {
-        const port = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.055, 0.22), portMaterial);
-        port.position.set(-2.46, 0.01, z);
-        group.add(port);
-    });
-
-    group.scale.setScalar(0.78);
-    group.position.y = -1.24;
-    return group;
-}
-
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(34, 2 / 3, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -349,10 +222,6 @@ fillLight.position.set(-2, 2.4, 5);
 scene.add(fillLight);
 
 const spin = new THREE.Group();
-const laptop = createLaptop();
-laptop.rotation.y = -0.32;
-laptop.rotation.z = -0.035;
-spin.add(laptop);
 scene.add(spin);
 
 const shadowPlane = new THREE.Mesh(
@@ -365,7 +234,63 @@ shadowPlane.position.z = 0.25;
 shadowPlane.receiveShadow = true;
 scene.add(shadowPlane);
 
-camera.position.set(0, 2.0, 9.2);
+const loader = new GLTFLoader();
+const ktx2Loader = new KTX2Loader()
+    .setTranscoderPath('./public/vendor/addons/libs/basis/')
+    .detectSupport(renderer);
+loader.setKTX2Loader(ktx2Loader);
+loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load('./public/assets/models/laptop.glb', (gltf) => {
+    const laptop = gltf.scene;
+    const screen = laptop.getObjectByName('screen');
+    if (screen) {
+        const position = screen.geometry.attributes.position;
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minZ = Infinity;
+        let maxZ = -Infinity;
+        for (let index = 0; index < position.count; index += 1) {
+            minX = Math.min(minX, position.getX(index));
+            maxX = Math.max(maxX, position.getX(index));
+            minZ = Math.min(minZ, position.getZ(index));
+            maxZ = Math.max(maxZ, position.getZ(index));
+        }
+        const uvs = [];
+        for (let index = 0; index < position.count; index += 1) {
+            uvs.push(
+                (position.getX(index) - minX) / (maxX - minX),
+                1 - ((position.getZ(index) - minZ) / (maxZ - minZ))
+            );
+        }
+        screen.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        const texture = createScreenTexture();
+        texture.flipY = false;
+        screen.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+    }
+
+    laptop.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    const bounds = new THREE.Box3().setFromObject(laptop);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const scale = 4.5 / size.x;
+    laptop.scale.setScalar(scale);
+    laptop.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+    laptop.rotation.y = -0.32;
+    laptop.rotation.z = -0.035;
+    spin.add(laptop);
+    bag.classList.add('model-ready');
+    render();
+}, undefined, (error) => {
+    console.error('Unable to load the laptop model', error);
+});
+
+camera.position.set(0, 2.0, 10.5);
 camera.lookAt(0, -0.05, 0);
 
 function resizeRenderer() {

@@ -137,6 +137,12 @@ svg {
     height: 100%;
     display: block;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 320ms ease;
+}
+
+.bag-object.model-ready #laptopCanvas {
+    opacity: 1;
 }
 
 .frame-unused-never-match {

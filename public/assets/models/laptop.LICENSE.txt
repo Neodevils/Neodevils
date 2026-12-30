@@ -1,0 +1,4 @@
+Laptop model: "Laptop" by tevy
+Source: https://tevy.dev/models/laptop
+License: CC0 1.0 Universal (public domain dedication)
+Downloaded file: https://tevy.dev/models/laptop/v1/lod0.glb
