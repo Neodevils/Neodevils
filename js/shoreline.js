@@ -27,14 +27,31 @@
   const stone = ['4f5045', '73705c', '928970', 'ada489', 'c4b699', '605e52', '8d9381'];
   const greens = ['354741', '4c5c48', '617153', '7e8663', '95936b', 'af9e71', '6e7756'];
 
+  function waterSpan(z) {
+    return 344 * Math.pow(Math.max(.01, 1 - ((z - .34) / .72) ** 2), .52);
+  }
+
+  for (let y = 317; y <= 483; y += 7) {
+    const z = clamp((y - 319) / 163, 0, 1);
+    const span = waterSpan(z);
+    for (let offset = -span; offset <= span; offset += 18) {
+      const u = offset / span, x = 394 + z * 22 + offset + between(-5, 5);
+      const fade = clamp((1 - Math.abs(u)) * 5, 0, 1) * clamp((1 - z) * 5, 0, 1);
+      const reflection = Math.abs(x - (275 + 69 * z)) < between(24, 49 + z * 32);
+      stroke(x, y + between(-2.5, 2.5), between(49, 68), between(15, 23), between(-.07, .07),
+        pick(reflection ? ['d9c49b', 'd9cba3', 'cbb98f'] : ['a2b3af', '93aca9', '8ea5a5', 'a3b1a8']),
+        fade * between(.82, 1), 4);
+    }
+  }
+
   for (let i = 0; i < 1430; i++) {
     const z = rand(), y = 319 + z * 163;
     const u = between(-1, 1);
-    const span = 344 * Math.pow(Math.max(.01, 1 - ((z - .34) / .72) ** 2), .52);
+    const span = waterSpan(z);
     const x = 394 + z * 22 + u * span;
     const fade = clamp((1 - Math.abs(u)) * 5.5, 0, 1) * clamp((1 - z) * 6, 0, 1);
     const lit = Math.abs(x - (275 + 69 * z)) < between(17, 52 + z * 40);
-    stroke(x, y, between(4, 38) * (.65 + z), between(2, 8.5) * (.76 + z),
+    stroke(x, y, between(5, 42) * (.65 + z), between(2.5, 9.5) * (.76 + z),
       between(-.09, .09), pick(lit ? gold : sea), fade * between(.3, .88), 1);
   }
   for (let i = 0; i < 205; i++) {
@@ -67,9 +84,20 @@
   for (let i = 0; i < 108; i++) stroke(between(144, 618), between(307, 323), between(4, 28), between(1.5, 5), between(-.08, .08),
     pick(['d0cbbb', 'c3c0ae', 'b3b7a9', 'a6ada2']), between(.18, .67));
 
+  function bankRidge(u) {
+    return 432 - 41 * u + 8 * Math.sin(u * 7) + 3 * Math.cos(u * 24);
+  }
+  for (let u = .04; u < 1; u += .052) {
+    const taper = Math.sin(u * Math.PI) ** .62;
+    for (let v = .13; v < 1; v += .24) {
+      stroke(488 + u * 255 + between(-3, 3), bankRidge(u) + v * 43 * taper,
+        between(29, 46) * (.55 + taper * .45), between(11, 17), between(-.4, .06),
+        pick(v < .36 ? ['9d997c', 'a49b80', '999681'] : ['767564', '87826d', '948b73']), taper * .96);
+    }
+  }
   for (let i = 0; i < 460; i++) {
     const u = rand(), x = 488 + u * 255, taper = Math.sin(u * Math.PI) ** .62;
-    const ridge = 432 - 41 * u + 8 * Math.sin(u * 7) + 3 * Math.cos(u * 24);
+    const ridge = bankRidge(u);
     const v = rand(), y = ridge + v * 45 * taper;
     const palette = v < .28 ? stone.slice(2, 5) : stone;
     stroke(x, y, between(5, 40) * (.38 + taper), between(3, 16), between(-.65, .17),
@@ -102,12 +130,18 @@
 
   function spray(x, y, rx, ry, tilt, count, palette = greens) {
     const group = springs.length;
-    springs.push({ x, y, dx: 0, dy: 0, vx: 0, vy: 0 });
+    springs.push({ x, y, rx, ry, tilt, dx: 0, dy: 0, vx: 0, vy: 0 });
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4, r = .83 * Math.sqrt(i / 16);
+      const u = Math.cos(a) * r, v = Math.sin(a) * r;
+      stroke(x + u * rx, y + v * ry + u * rx * tilt, 7 + rx * .68, 4 + ry * .62,
+        tilt + between(-.4, .4), palette[v > 0 ? 1 : 2], between(.89, 1), 2, group);
+    }
     for (let i = 0; i < count; i++) {
       const a = between(0, TAU), r = Math.sqrt(rand());
       const u = Math.cos(a) * r, v = Math.sin(a) * r;
       const ink = palette[clamp(Math.floor(2.8 - v * 2.2 + between(-2.6, 2.7)), 0, palette.length - 1)];
-      stroke(x + u * rx, y + v * ry + u * rx * tilt, between(4, 19), between(2.2, 8.7),
+      stroke(x + u * rx, y + v * ry + u * rx * tilt, between(5, 21), between(2.8, 9.5),
         tilt + between(-1.35, .9), ink, between(.57, .96), 2, group);
     }
   }
@@ -355,8 +389,10 @@
   function buildBackup() {
     const items = [];
     const stamps = new Map();
+    const water = marks.filter(s => s.kind === 1);
+    items.push(bake(marks.filter(s => s.kind === 4), stamps, 0));
     for (let y = 310; y < 490; y += 9) {
-      const row = marks.filter(s => s.kind === 1 && s.y >= y && s.y < y + 9);
+      const row = water.filter(s => s.y >= y && s.y < y + 9);
       items.push(bake(row, stamps, 1));
     }
     items.push(bake(marks.filter(s => s.kind === 0), stamps, 0));
@@ -424,12 +460,26 @@
   }
   function release() {
     pointer.x = pointer.y = -1000;
+    soundPoint = null;
   }
+  let soundPoint, lastRustle = -Infinity;
   function move(event) {
-    if (!scale || motion.matches) return;
+    if (!scale || (event.pointerType === 'touch' && event.type === 'pointermove' && !event.buttons)) return;
     const box = canvas.getBoundingClientRect();
     pointer.x = (event.clientX - box.left - left) / scale;
     pointer.y = (event.clientY - box.top - top) / scale;
+    const now = performance.now(), previousPoint = soundPoint;
+    soundPoint = { x: pointer.x, y: pointer.y, time: now };
+    if (now - lastRustle < 180 || !springs.some(s => {
+      const x = pointer.x - s.x - s.dx, y = pointer.y - s.y - s.dy - x * s.tilt;
+      return (x / (s.rx + 9)) ** 2 + (y / (s.ry + 8)) ** 2 <= 1;
+    })) return;
+    const speed = previousPoint
+      ? Math.hypot(pointer.x - previousPoint.x, pointer.y - previousPoint.y) / Math.max(12, now - previousPoint.time)
+      : event.type === 'pointerdown' ? .36 : 0;
+    if (speed < .065) return;
+    lastRustle = now;
+    canvas.dispatchEvent(new CustomEvent('shoreline:rustle', { bubbles: true, detail: clamp(speed, .18, 1) }));
   }
   function prepareRenderer() {
     try {
