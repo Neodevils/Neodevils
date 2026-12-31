@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Neo designs and builds game systems, Discord tools, and interfaces through The Minesa Studios.">
+  <title>Records — Neo</title>
+  <link rel="icon" href="./public/assets/images/memoji.webp">
+  <link rel="stylesheet" href="./css/portfolio.css">
+  <script defer src="./js/site.js"></script>
+  <script defer src="./js/records-data.js"></script>
+  <script defer src="./js/records.js"></script>
+</head>
+<body>
+  <aside class="side">
+    <a class="side-name" href="./index.html">Neo</a>
+    <div class="intro">
+      <p>I'm Neo, a designer-developer building nostalgic game worlds, Discord tools, and thoughtful interfaces.</p>
+      <p class="muted">Founder @ The Minesa Studios</p>
+    </div>
+    <div class="social">
+      <span>Say hi! :</span>
+      <a href="https://github.com/Neodevils">GitHub</a>
+      <a href="https://x.com/neodevils">X</a>
+      <button class="copy" type="button" aria-label="Copy email address"><span aria-live="polite">Email</span><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><path d="M8 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1"/></svg></button>
+    </div>
+    <hr>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link" href="./work.html">Work<span class="nav-note">/ Things I've built across games, Discord &amp; UI</span></a>
+      <a class="nav-link" href="./about.html">About<span class="nav-note">/ A little about me and how I work</span></a>
+      <div class="nav-active"><span aria-current="page">Records</span><span class="nav-note">/ A small collection of songs I love</span><a class="nav-close" href="./index.html" aria-label="Close Records and return home">×</a></div>
+    </nav>
+  </aside>
+
+  <main class="main records">
+    <h1 class="sr-only">Records</h1>
+    <p class="records-intro">A small shelf for favorite songs: the ones I put on while I work, walk, or watch the city go by. Pick a track to hear a short preview.</p>
+    <section aria-labelledby="list-title">
+      <h2 class="list-title" id="list-title">The list</h2>
+      <ol id="track-list" class="track-list"></ol>
+      <div class="player" aria-label="Song preview player">
+        <button id="play" type="button" aria-label="Play preview" aria-pressed="false" disabled></button>
+        <span id="elapsed">0:00</span>
+        <canvas id="waveform" aria-hidden="true"></canvas>
+        <span id="duration">0:30</span>
+      </div>
+      <p class="player-message" id="preview-message" role="status"></p>
+      <a class="preview-link" id="preview-link" hidden>View in Apple Music</a>
+      <audio id="preview" preload="none"></audio>
+    </section>
+  </main>
+
+  <footer class="status">
+    <p>Istanbul, <time id="clock">--:--:-- --</time></p>
+  </footer>
+</body>
+</html>
