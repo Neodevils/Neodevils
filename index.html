@@ -1,175 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta
-            name="description"
-            content="Neo designs and builds game systems, Discord infrastructure and interfaces through The Minesa Studios." />
-        <meta property="og:title" content="Neo — games, code and design" />
-        <meta
-            property="og:description"
-            content="Interactive portfolio for Neo, founder of The Minesa Studios." />
-        <meta property="og:type" content="website" />
-        <title>Neo — games, code and design</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap"
-            rel="stylesheet" />
-        <link rel="stylesheet" href="./styles.css" />
-        <link rel="icon" href="./public/assets/images/memoji.webp" />
-    </head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Neo designs and builds game systems, Discord tools, and interfaces through The Minesa Studios.">
+  <title>Neo — games, code and design</title>
+  <link rel="icon" href="./public/assets/images/memoji.webp">
+  <link rel="stylesheet" href="./css/portfolio.css">
+  <script defer src="./js/site.js"></script>
+  <script defer src="./js/shoreline.js"></script>
+</head>
+<body class="is-home">
+  <aside class="side">
+    <a class="side-name" href="./index.html">Neo</a>
+    <div class="intro">
+      <p>I'm Neo, a designer-developer building nostalgic game worlds, Discord tools, and thoughtful interfaces.</p>
+      <p class="muted">Founder @ The Minesa Studios</p>
+    </div>
+    <div class="social">
+      <span>Say hi! :</span>
+      <a href="https://github.com/Neodevils">GitHub</a>
+      <a href="https://x.com/neodevils">X</a>
+      <button class="copy" type="button" aria-label="Copy email address"><span aria-live="polite">Email</span><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><path d="M8 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1"/></svg></button>
+    </div>
+    <hr>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link" href="./work.html">Work<span class="nav-note">/ Things I've built across games, Discord &amp; UI</span></a>
+      <a class="nav-link" href="./about.html">About<span class="nav-note">/ A little about me and how I work</span></a>
+      <a class="nav-link" href="./records.html">Records<span class="nav-note">/ A small collection of songs I love</span></a>
+    </nav>
+  </aside>
 
-    <body>
-        <section class="bag-stage" aria-label="Explore Neo's interactive laptop">
-            <button class="language" type="button" aria-label="Switch language"><span>TR</span><strong>EN</strong></button>
+  <main class="home">
+    <h1 class="sr-only">Neo — games, code and design</h1>
+    <canvas id="shoreline-paint" aria-hidden="true"></canvas>
+    <canvas id="shoreline" role="img" aria-label="A painted pine and cypress above the Bosphorus, with the Istanbul skyline across the water. Move through the leaves to part them."></canvas>
+  </main>
 
-            <div class="bag-object" id="bagObject">
-                <canvas id="laptopCanvas" role="img" aria-label="Interactive 3D laptop displaying Neo's portfolio interface"></canvas>
-
-                <button class="hotspot hotspot-social" type="button" data-panel="social" aria-label="Social profiles and email"></button>
-                <button class="hotspot hotspot-kit" type="button" data-panel="kit" aria-label="Open Project Kit"></button>
-                <button class="hotspot hotspot-charm" type="button" data-panel="charm" aria-label="Open build notes"></button>
-            </div>
-
-            <div class="object-popover social-popover" id="socialPanel" role="dialog" aria-label="Social profiles" hidden>
-                <div class="window-bar">
-                    <span class="x-mark" aria-hidden="true">𝕏</span>
-                    <span>x.com/neodevils</span>
-                    <button type="button" class="close-panel" aria-label="Close social profiles">×</button>
-                </div>
-                <div class="profile-preview">
-                    <div class="profile-banner"></div>
-                    <img src="./public/assets/images/memoji.webp" alt="" class="profile-avatar" />
-                    <strong>Neo</strong>
-                    <span>@neodevils</span>
-                    <nav aria-label="Profile sections"><b>Posts</b><span>Replies</span><span>Media</span></nav>
-                </div>
-                <div class="social-links">
-                    <a href="https://x.com/neodevils" target="_blank" rel="noreferrer">X / Twitter</a>
-                    <a href="https://github.com/Neodevils" target="_blank" rel="noreferrer">GitHub</a>
-                    <a href="mailto:neodevils_contact@icloud.com">Email</a>
-                </div>
-            </div>
-
-            <div class="object-popover kit-popover" id="kitPanel" role="dialog" aria-label="Project Kit" hidden>
-                <div class="kit-head">
-                    <span>PROJECT KIT</span>
-                    <button type="button" class="close-panel" aria-label="Close Project Kit">×</button>
-                </div>
-                <div class="kit-list">
-                    <a href="https://dungeonblitzr.theminesa.studio/web" target="_blank" rel="noreferrer">
-                        <span>01</span><strong>Dungeon Blitz R</strong><em>Flash-era MMO revival</em>
-                    </a>
-                    <a href="https://neo-ui.theminesa.studio" target="_blank" rel="noreferrer">
-                        <span>02</span><strong>neo-ui</strong><em>React component registry</em>
-                    </a>
-                    <a href="https://mini-interactions.theminesa.studio" target="_blank" rel="noreferrer">
-                        <span>03</span><strong>mini-interactions</strong><em>edge interaction demos</em>
-                    </a>
-                    <div>
-                        <span>04</span><strong>Kaeru</strong><em>private Discord community bot</em>
-                    </div>
-                    <div>
-                        <span>05</span><strong>Discord Custom Presence</strong><em>private presence platform</em>
-                    </div>
-                </div>
-            </div>
-
-            <div class="object-popover charm-popover" id="charmPanel" role="dialog" aria-label="Build notes" hidden>
-                <div class="kit-head">
-                    <span>BUILD NOTES</span>
-                    <button type="button" class="close-panel" aria-label="Close build notes">×</button>
-                </div>
-                <p><strong>Every project starts as a small experiment.</strong> The screen carries the same pattern: prototype, production system, then the interface and operations around it.</p>
-            </div>
-
-            <p class="drag-hint">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-2.4 1.1-4 2.5-4 4s1.6 2.9 4 4M17 8c2.4 1.1 4 2.5 4 4s-1.6 2.9-4 4M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/></svg>
-                Drag to rotate
-            </p>
-
-            <button class="back-to-bag" type="button" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
-                Back to laptop
-            </button>
-
-            <div class="stage-controls" aria-label="Laptop controls">
-                <button type="button" data-action="kit" aria-label="Open project cards">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM8 8V5h8v3M4 13h16"/></svg>
-                </button>
-                <button type="button" data-action="social" aria-label="Open social panel">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4zM8 10h8M8 13h5"/></svg>
-                </button>
-                <button type="button" data-action="back" aria-label="Rotate to the back">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M7 4v16M17 4v16"/></svg>
-                </button>
-                <button type="button" data-action="zoom" aria-label="Zoom in">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M8 10h4M10 8v4"/></svg>
-                </button>
-                <button type="button" data-action="reset" aria-label="Reset view">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 10V4m0 6h6"/></svg>
-                </button>
-            </div>
-        </section>
-
-        <main>
-            <h1>
-                <span class="headline-main" data-en="I'm Neo. I design and build game systems." data-tr="Ben Neo. Oyun sistemleri tasarlayıp geliştiriyorum.">I'm Neo. I design and build game systems.</span><br />
-                <span class="headline-sub" data-en="I work across games, Discord and design." data-tr="Oyunlar, Discord ve tasarım alanlarında çalışıyorum.">I work across games, Discord and design.</span>
-            </h1>
-
-            <section class="about" aria-labelledby="about-title">
-                <h2 id="about-title" data-en="About" data-tr="Hakkında">About</h2>
-                <p data-en="I'm a designer-developer based in Türkiye and the founder of The Minesa Studios, where I turn nostalgic games, Discord tools and interface ideas into working products." data-tr="Türkiye merkezli bir tasarımcı-geliştiriciyim ve nostaljik oyunları, Discord araçlarını ve arayüz fikirlerini çalışan ürünlere dönüştürdüğüm The Minesa Studios'un kurucusuyum.">I'm a designer-developer based in Türkiye and the founder of <strong>The Minesa Studios</strong>, where I turn nostalgic games, Discord tools and interface ideas into working products.</p>
-                <p data-en="I'm currently leading Dungeon Blitz R, a revival of a lost Flash MMO, alongside neo-ui, mini-interactions, Kaeru and private Discord infrastructure." data-tr="Şu anda kaybolmuş bir Flash MMO'sunun yeniden canlandırılması olan Dungeon Blitz R ile neo-ui, mini-interactions, Kaeru ve özel Discord altyapıları üzerinde çalışıyorum.">I'm currently leading <strong>Dungeon Blitz R</strong>, a revival of a lost Flash MMO, alongside <strong>neo-ui</strong>, <strong>mini-interactions</strong>, <strong>Kaeru</strong> and private Discord infrastructure.</p>
-                <p data-en="I started with Discord bots and small web experiments. Somewhere along the way, that became a studio practice: preserving game worlds, shipping production systems and designing the interfaces around them." data-tr="Discord botları ve küçük web denemeleriyle başladım. Zamanla bu, oyun dünyalarını koruyan, üretim sistemleri yayınlayan ve etraflarındaki arayüzleri tasarlayan bir stüdyo pratiğine dönüştü.">I started with Discord bots and small web experiments. Somewhere along the way, that became a studio practice: preserving game worlds, shipping production systems and designing the interfaces around them.</p>
-            </section>
-
-            <section class="stack" aria-labelledby="stack-title">
-                <h2 id="stack-title" data-en="Stack" data-tr="Yetkinlikler">Stack</h2>
-                <dl>
-                    <div>
-                        <dt data-en="Games" data-tr="Oyunlar">Games</dt>
-                        <dd>Ruffle · HTML5 · multiplayer · SWF tooling · live operations</dd>
-                    </div>
-                    <div>
-                        <dt data-en="Code" data-tr="Kod">Code</dt>
-                        <dd>TypeScript · React · Discord interactions · Cloudflare · Vercel</dd>
-                    </div>
-                    <div>
-                        <dt data-en="Design" data-tr="Tasarım">Design</dt>
-                        <dd>Visual identity · UI design · interaction · motion · editorial systems</dd>
-                    </div>
-                </dl>
-            </section>
-
-            <footer aria-label="Social links and actions">
-                <a href="https://x.com/neodevils" target="_blank" rel="noreferrer" aria-label="X / Twitter">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 16M20 4 4 20"/></svg>
-                </a>
-                <a href="https://github.com/Neodevils" target="_blank" rel="noreferrer" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
-                </a>
-                <a href="https://dungeonblitzr.theminesa.studio/web" target="_blank" rel="noreferrer" aria-label="Dungeon Blitz R">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h4m-2-2v4m8-1h.1M18 13h.1M7 8h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 2l-1-1H9l-1 1a4 4 0 0 1-7-2v-1a5 5 0 0 1 5-5z"/></svg>
-                </a>
-                <a href="https://neo-ui.theminesa.studio" target="_blank" rel="noreferrer" aria-label="neo-ui">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
-                </a>
-                <a href="mailto:neodevils_contact@icloud.com" aria-label="Email Neo">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
-                </a>
-                <button type="button" class="replay" aria-label="Replay intro">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 10V4m0 6h6"/></svg>
-                </button>
-            </footer>
-        </main>
-
-        <script type="importmap">
-            {"imports":{"three":"./public/vendor/three.module.min.js","three/addons/":"./public/vendor/addons/"}}
-        </script>
-        <script type="module" src="./script.js"></script>
-    </body>
+  <footer class="status">
+    <p>Istanbul, <time id="clock">--:--:-- --</time></p>
+    <button class="sound" type="button" aria-label="Bosphorus ambience" aria-pressed="true">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+        <path fill="currentColor" stroke="none" d="M2 7h3l4-3v10l-4-3H2z"/>
+        <path class="sound-off" d="m12 7 4 4m0-4-4 4"/>
+        <path class="sound-on" d="M12 6a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>
+      </svg>
+    </button>
+  </footer>
+</body>
 </html>
