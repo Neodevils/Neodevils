@@ -69,7 +69,8 @@ img, canvas { display: block; }
 .sound[aria-pressed="true"] .sound-on { display: initial; }
 
 .home { position: fixed; inset: 0; }
-#shoreline { width: 100%; height: 100%; touch-action: pan-y; }
+.home canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#shoreline { touch-action: pan-y; }
 .main { margin-left: var(--content-left, clamp(355px, 30.6vw, 441px)); margin-right: var(--edge); padding: var(--top) 0 72px; animation: appear .4s ease both; }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 .work { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; max-width: 944px; }
