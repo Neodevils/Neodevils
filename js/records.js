@@ -7,10 +7,12 @@
   const duration = document.querySelector('#duration');
   const message = document.querySelector('#preview-message');
   const storeLink = document.querySelector('#preview-link');
+  const cover = document.querySelector('#record-cover');
   const paint = canvas.getContext('2d');
 
   let selected = 0;
   let activeRequest;
+  let artworkRequest;
   let frame = 0;
 
   const buttons = records.map(({ title, artist }, index) => {
@@ -69,17 +71,45 @@
   }
 
   function select(index) {
+    if (selected !== index || !artworkRequest) showArtwork(records[index]);
     selected = index;
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   }
 
-  async function lookupPreview(appleId, signal) {
+  async function lookupTrack(appleId, signal) {
     const url = new URL('https://itunes.apple.com/lookup');
     url.search = new URLSearchParams({ id: appleId, country: 'tr' });
     const response = await fetch(url, { signal });
     if (!response.ok) throw new Error('Lookup unavailable');
     const { results } = await response.json();
-    return results?.find(track => track.trackId === appleId)?.previewUrl;
+    return results?.find(track => track.trackId === appleId);
+  }
+
+  async function showArtwork({ title, artist, appleId, artworkUrl }) {
+    artworkRequest?.abort();
+    const request = new AbortController();
+    artworkRequest = request;
+    const { signal } = request;
+
+    try {
+      const url = artworkUrl || (await lookupTrack(appleId, signal))?.artworkUrl100?.replace('100x100bb', '600x600bb');
+      if (url && !signal.aborted) {
+        const image = new Image();
+        image.alt = `Cover art for ${title} by ${artist}`;
+        image.src = url;
+        await image.decode();
+        if (signal.aborted) return;
+        cover.replaceChildren(image);
+        cover.hidden = false;
+        return;
+      }
+    } catch {
+      // Artwork is optional and does not block the preview.
+    }
+    if (!signal.aborted) {
+      cover.replaceChildren();
+      cover.hidden = true;
+    }
   }
 
   async function load(index) {
@@ -112,7 +142,7 @@
       }
       message.textContent = 'Finding preview…';
       timer = setTimeout(() => request.abort('timeout'), 8000);
-      const refreshed = await lookupPreview(appleId, signal);
+      const refreshed = (await lookupTrack(appleId, signal))?.previewUrl;
       if (signal.aborted) return;
       if (!refreshed) {
         message.textContent = 'No preview is available for this track. Try another song.';
