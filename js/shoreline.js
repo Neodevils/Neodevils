@@ -65,10 +65,10 @@
     }
   }
 
-  function lay(kind, color, x, y, w, h, angle = 0, alpha = 1, layer = 0) {
+  function lay(kind, color, x, y, w, h, angle = 0, alpha = 1, layer = 0, wind = 0) {
     const s = { image: stamp(kind, color), x, y, w, h, angle, alpha, cos: Math.cos(angle), sin: Math.sin(angle) };
     if (layer) {
-      moving.push({ ...s, layer, phase: range(0, tau), dx: 0, dy: 0, vx: 0, vy: 0 });
+      moving.push({ ...s, layer, phase: (x * .071 + y * .13) % tau, wind, dx: 0, dy: 0, vx: 0, vy: 0 });
     } else {
       blit(oils, s);
     }
@@ -163,8 +163,10 @@
     const rim = Math.min(1, (1 - Math.abs(u)) * 6) * Math.min(1, (1 - z) * 5, (y - 351) / 12);
     const shine = Math.abs(x - (478 + 32 * z)) < (11 + z * 103 + 15 * Math.sin(z * 21)) * range(.54, 1.3);
     const w = range(5, 40) * (.53 + z * 1.4);
-    lay(i % 3 ? 'flat' : 'rake', pick(shine && random() < .79 ? light : water), x, y, w,
-      range(1.8, 8.8) * (.62 + z), range(-.16, .15) * z, rim * range(.29, .91));
+    const gilded = shine && random() < .79;
+    const animated = rim > .35 && i % (gilded ? 4 : 13) === 0;
+    lay(i % 3 ? 'flat' : 'rake', pick(gilded ? light : water), x, y, w,
+      range(1.8, 8.8) * (.62 + z), range(-.16, .15) * z, rim * range(.29, .91), animated ? 1 : 0);
   }
   for (let i = 0; i < 32; i++) {
     const y = range(388, 514);
@@ -187,7 +189,7 @@
       const u = Math.cos(a) * r, v = Math.sin(a) * r;
       const shade = Math.max(0, Math.min(7, Math.floor(3.5 - v * 2 - u + range(-2.5, 2.5))));
       lay(i % 3 ? 'dab' : 'rake', leaves[shade], x + u * w, y + v * h, range(9, 25), range(5, 14),
-        angle + range(-1, 1), range(.63, 1), 2);
+        angle + range(-1, 1), range(.63, 1), 2, x * .027 + y * .008);
     }
   }
 
@@ -198,7 +200,7 @@
       const u = range(-1, 1);
       const shade = Math.min(7, Math.max(0, Math.floor(3.1 - u * 2 + range(-2.5, 2.5))));
       lay(i % 3 ? 'dab' : 'rake', leaves[shade], x + lean * (1 - t) + u * w * span,
-        y - h * (1 - t * .91), range(7, 18), range(4, 11), -1 + u * .62 + range(-.42, .42), range(.68, 1), 2);
+        y - h * (1 - t * .91), range(7, 18), range(4, 11), -1 + u * .62 + range(-.42, .42), range(.68, 1), 2, x * .027 + t * 2);
     }
   }
   cypress(147, 467, 15, 118, 60, 8);
@@ -232,47 +234,54 @@
       layer: 3, phase: range(0, tau), dx: 0, dy: 0, vx: 0, vy: 0 });
   }
 
-  const groups = [
-    [moving.filter(s => s.layer === 1), 418, 370, 165, 164],
-    [moving.filter(s => s.layer === 2 && s.x < 400), 113, 334, 91, 150],
-    [moving.filter(s => s.layer === 2 && s.x >= 400), 670, 296, 254, 224],
-    [moving.filter(s => s.layer === 3), 492, 195, 82, 61],
-  ].map(([strokes, x, y, w, h]) => {
+  for (const s of moving) {
+    if (!s.angle) continue;
+    const w = Math.ceil(Math.abs(s.w * s.cos) + Math.abs(s.h * s.sin)) + 2;
+    const h = Math.ceil(Math.abs(s.w * s.sin) + Math.abs(s.h * s.cos)) + 2;
     const image = surface(w * 2, h * 2);
     const ctx = image.getContext('2d');
-    ctx.setTransform(2, 0, 0, 2, -x * 2, -y * 2);
-    for (const s of strokes) blit(ctx, s);
-    return { strokes, image, x, y, w, h, active: false };
-  });
-
-  function paint(now, animate) {
-    live.setTransform(dpr * scale, 0, 0, dpr * scale, left * dpr, top * dpr);
-    if (!cleared) live.clearRect(45, 140, 925, 440);
-    cleared = false;
-    const step = previous ? Math.min(2, (now - previous) / 16.667) : 1;
-    previous = now;
-    let active = false;
-    for (const group of groups) {
-      const { x, y, w, h } = group;
-      const near = pointer.x > x - 72 && pointer.x < x + w + 72 && pointer.y > y - 72 && pointer.y < y + h + 72;
-      const birds = group.strokes[0].layer === 3;
-      if (!animate || (!near && !group.active && !birds)) {
-        live.globalAlpha = 1;
-        live.drawImage(group.image, x, y, w, h);
-        continue;
-      }
-      group.active = paintGroup(group.strokes, now, step);
-      active ||= group.active;
-    }
-    return active;
+    ctx.scale(2, 2);
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(s.angle);
+    ctx.drawImage(s.image, -s.w / 2, -s.h / 2, s.w, s.h);
+    Object.assign(s, { image, w, h, angle: 0 });
   }
 
-  function paintGroup(strokes, now, step) {
-    let active = false;
+  function paint(now, animate) {
+    const factor = dpr * scale, originX = left * dpr, originY = top * dpr;
+    live.setTransform(factor, 0, 0, factor, originX, originY);
+    if (!cleared) live.clearRect(45, 140, 925, 440);
+    cleared = false;
+    if (!animate) {
+      for (const s of moving) {
+        s.dx = s.dy = s.vx = s.vy = 0;
+        blit(live, s);
+      }
+      return;
+    }
+    const step = previous ? Math.min(2, (now - previous) / 16.667) : 1;
+    previous = now;
     const damp = .76 ** step;
-    const factor = dpr * scale;
-    for (const s of strokes) {
-      const px = s.x - pointer.x, py = s.y - pointer.y;
+    const t = (now - started) / 1000;
+    for (const s of moving) {
+      let x = s.x, y = s.y, stretch = 1, alpha = s.alpha;
+      if (s.layer === 1) {
+        const depth = (s.y - 350) / 200;
+        const wave = t * 2.35 - s.y * .096 + s.x * .013;
+        x += Math.sin(t * 1.42 + s.phase) * (4 + depth * 10) + Math.sin(wave) * 4;
+        y += Math.sin(wave) * (1 + depth * 2.1);
+        stretch += Math.sin(wave + s.phase) * .24;
+        alpha *= .70 + Math.sin(wave + s.phase) * .27;
+      } else if (s.layer === 2) {
+        x += Math.sin(t * 1.45 + s.wind) * 3.6 + Math.sin(t * 2.7 + s.wind * 1.8) * 1.7;
+        y += Math.sin(t * 1.45 + s.wind + 1.4) * 1.55;
+      } else {
+        const progress = ((s.x - 215 + t * 19) % 530) / 530;
+        x = 215 + progress * 530;
+        y += Math.sin(t * 1.16 + s.phase) * 5;
+        alpha *= Math.min(1, progress * 10, (1 - progress) * 10);
+      }
+      const px = x - pointer.x, py = y - pointer.y;
       const radius = s.layer === 2 ? 72 : 55;
       const distance2 = px * px + py * py;
       let tx = 0, ty = 0;
@@ -282,37 +291,30 @@
           / Math.max(9, distance);
         tx = px * force;
         ty = py * force;
-        active = true;
       }
       if (tx || ty || Math.abs(s.dx) + Math.abs(s.dy) + Math.abs(s.vx) + Math.abs(s.vy) > .065) {
         s.vx = (s.vx + (tx - s.dx) * .13 * step) * damp;
         s.vy = (s.vy + (ty - s.dy) * .13 * step) * damp;
         s.dx += s.vx * step;
         s.dy += s.vy * step;
-        active = true;
       } else {
         s.dx = s.dy = s.vx = s.vy = 0;
       }
-      const sway = s.layer === 3 ? Math.sin(now * .0011 + s.phase) * 5 : 0;
-      live.setTransform(s.cos * factor, s.sin * factor, -s.sin * factor, s.cos * factor,
-        left * dpr + (s.x + s.dx + sway) * factor, top * dpr + (s.y + s.dy + sway * .22) * factor);
-      live.globalAlpha = s.alpha;
-      live.drawImage(s.image, -s.w / 2, -s.h / 2, s.w, s.h);
+      live.globalAlpha = alpha;
+      const width = s.w * stretch;
+      live.drawImage(s.image, x + s.dx - width / 2, y + s.dy - s.h / 2, width, s.h);
     }
-    live.setTransform(factor, 0, 0, factor, left * dpr, top * dpr);
-    return active;
   }
 
-  let idle = 0;
+  const started = performance.now();
   function tick(now) {
     frame = 0;
     if (document.hidden || motion.matches) return;
-    if (paint(now, true)) frame = requestAnimationFrame(tick);
-    else idle = setTimeout(wake, 100);
+    paint(now, true);
+    wake();
   }
   function wake() {
-    clearTimeout(idle);
-    if (!frame && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick);
+    if (scale && !frame && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick);
   }
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -343,7 +345,6 @@
   }
   function playback() {
     cancelAnimationFrame(frame);
-    clearTimeout(idle);
     frame = previous = 0;
     if (motion.matches && scale) paint(performance.now(), false);
     else wake();
