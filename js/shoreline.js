@@ -118,7 +118,7 @@
         const spread = width * (1 - (j - 1 + u) / points.length) * across;
         stroke(x + dx * u + Math.sin(angle) * spread, y + dy * u - Math.cos(angle) * spread,
           Math.hypot(dx, dy) * between(.26, .49), between(2, 5.4), angle + between(-.11, .11),
-          pick(across > .25 ? ['a59a79', 'b8a884', '807a62'] : ['53564b', '625e50', '73735d']), between(.65, .97));
+          pick(across > .25 ? ['a59a79', 'b8a884', '807a62'] : ['53564b', '625e50', '73735d']), between(.65, .97), 5);
       }
     }
   }
@@ -174,6 +174,7 @@
   uniform vec2 viewport;
   uniform vec3 view;
   uniform float time;
+  uniform float reveal;
   uniform sampler2D field;
   out vec2 uv;
   flat out vec4 ink;
@@ -181,26 +182,47 @@
   void main(){
     vec2 quad=vec2(gl_VertexID==1||gl_VertexID==3?1.:-1., gl_VertexID>=2?1.:-1.);
     vec2 p=pose.xy; float a=traits.x, kind=traits.y, s=traits.z, id=traits.w;
-    float w=pose.z,h=pose.w,light=1.;
+    float w=pose.z,h=pose.w,light=1.,fade=1.;
     if(kind==1.){
+      // water: slow swell, mostly carried by light rather than movement
       float d=clamp((p.y-310.)/175.,0.,1.);
       float phase=p.y*.115+p.x*.023;
-      float wave=sin(phase-time*2.9)+.38*sin(p.x*.058-p.y*.18+time*3.7);
-      p+=vec2(cos(phase-time*2.9)*3.5, wave*(1.+3.*d));
-      w*=1.+.11*wave; light+=.14*wave;
-    }else if(kind==2.){
+      float t=time*.95;
+      float wave=sin(phase-t)+.38*sin(p.x*.058-p.y*.18+t*1.27);
+      p+=vec2(cos(phase-t)*1.1, wave*(.35+.9*d));
+      w*=1.+.045*wave; light+=.11*wave;
+    }else if(kind==2.||kind==5.){
+      // canopy and limbs share one gust, growing with height, so the tree sways as a whole
       vec4 twig=texelFetch(field,ivec2(int(id),0),0);
-      vec2 d=twig.xy; float gust=sin(time*1.55-twig.z*.037+twig.w*.024)+.42*sin(time*3.+twig.z*.064);
-      p+=d+vec2(gust*3.2,gust*.83)+vec2(sin(time*4.9+s*23.),cos(time*3.7+s*19.))*.66;
-      a+=gust*.075+d.x*.014; light+=gust*.09;
+      vec2 base=kind==2.?twig.zw:p;
+      vec2 d=kind==2.?twig.xy:vec2(0.);
+      float lever=clamp((445.-base.y)/195.,0.,1.); lever*=lever;
+      float gust=sin(time*.85-base.x*.011)+.35*sin(time*1.9-base.x*.017+base.y*.01);
+      p+=d+vec2(gust*2.6,gust*.35)*lever;
+      if(kind==2.){
+        p+=vec2(sin(time*1.3+s*23.),cos(time*1.1+s*19.))*.18;
+        a+=gust*.03*lever+d.x*.01; light+=gust*.05*lever;
+      }
     }else if(kind==3.){
-      p+=vec2(sin(time*.21)*31.,sin(time*1.24+p.x*.021)*3.2);
+      // birds glide one way across the sky, fade at the ends and flap
+      float bird=step(412.,p.x);
+      float cyc=mod(time*11.+bird*160.+120.,760.);
+      p.x+=cyc-330.;
+      p.y+=sin(time*.7+bird*2.)*4.-cyc*.03;
+      fade=smoothstep(0.,80.,cyc)*(1.-smoothstep(640.,760.,cyc));
+      float flap=sin(time*(6.5+bird)+bird*1.7);
+      a+=(a>0.?-1.:1.)*flap*.32;
     }
+    // intro: strokes are laid down in painting order (ground, sea, shore, limbs, leaves, birds)
+    float order=kind==4.?0.:kind==1.?.12:kind==0.?.38:kind==5.?.6:kind==2.?.82:1.05;
+    float begin=order+s*.42;
+    float shown=smoothstep(begin,begin+.38,reveal);
+    fade*=shown; w*=mix(.35,1.,shown);
     vec2 local=quad*vec2(w,h)*.5;
     p+=mat2(cos(a),sin(a),-sin(a),cos(a))*local;
     vec2 pixel=view.xy+p*view.z;
     gl_Position=vec4(pixel/viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
-    uv=quad*.5+.5; ink=vec4(pigment.rgb*light,pigment.a); bristle=vec2(s,kind);
+    uv=quad*.5+.5; ink=vec4(pigment.rgb*light,pigment.a*fade); bristle=vec2(s,kind);
   }`;
 
   const fragment = `#version 300 es
@@ -274,7 +296,7 @@
 
   function prepare() {
     const program = buildProgram();
-    uniforms = Object.fromEntries(['viewport', 'view', 'time', 'field', 'atlas'].map(key => [key, gl.getUniformLocation(program, key)]));
+    uniforms = Object.fromEntries(['viewport', 'view', 'time', 'reveal', 'field', 'atlas'].map(key => [key, gl.getUniformLocation(program, key)]));
     texture(0, gl.RG8, 96, 256, gl.RG, gl.UNSIGNED_BYTE, brushes, gl.LINEAR);
     texture(1, gl.RGBA32F, springs.length, 1, gl.RGBA, gl.FLOAT, field, gl.NEAREST);
     gl.uniform1i(uniforms.atlas, 0);
@@ -294,15 +316,14 @@
   }
 
   function stepCanopy(dt) {
-    const step = dt * 60, damping = .74 ** step;
+    const step = dt * 60, damping = .9 ** step;
     for (let i = 0; i < springs.length; i++) {
       const s = springs[i], x = s.x - pointer.x, y = s.y - pointer.y;
-      const dist2 = x * x + y * y;
-      const distance = dist2 < 4900 ? Math.sqrt(dist2) : 70;
-      const force = 33 * (1 - distance / 70) / Math.max(16, distance);
       if (dt) {
-        s.vx = (s.vx + (x * force - s.dx) * .15 * step) * damping;
-        s.vy = (s.vy + (y * force - s.dy) * .15 * step) * damping;
+        const dist = Math.hypot(x, y) || 1;
+        const q = clamp(1 - dist / 95, 0, 1), push = q * q * (3 - 2 * q) * 16;
+        s.vx = (s.vx + (x / dist * push - s.dx) * .06 * step) * damping;
+        s.vy = (s.vy + (y / dist * push - s.dy) * .06 * step) * damping;
         s.dx += s.vx * step;
         s.dy += s.vy * step;
       }
@@ -322,6 +343,7 @@
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, springs.length, 1, gl.RGBA, gl.FLOAT, field);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(uniforms.time, motion.matches ? 0 : time);
+    gl.uniform1f(uniforms.reveal, motion.matches ? 99 : time);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, marks.length);
   }
 
@@ -395,7 +417,7 @@
       const row = water.filter(s => s.y >= y && s.y < y + 9);
       items.push(bake(row, stamps, 1));
     }
-    items.push(bake(marks.filter(s => s.kind === 0), stamps, 0));
+    items.push(bake(marks.filter(s => s.kind === 0 || s.kind === 5), stamps, 0));
     springs.forEach((_, group) => {
       items.push(bake(marks.filter(s => s.kind === 2 && s.group === group), stamps, 2, group));
     });
