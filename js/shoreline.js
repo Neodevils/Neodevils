@@ -209,7 +209,7 @@
       float cyc=mod(time*11.+bird*160.+120.,760.);
       p.x+=cyc-330.;
       p.y+=sin(time*.7+bird*2.)*4.-cyc*.03;
-      fade=smoothstep(0.,80.,cyc)*smoothstep(760.,640.,cyc);
+      fade=smoothstep(0.,80.,cyc)*(1.-smoothstep(640.,760.,cyc));
       float flap=sin(time*(6.5+bird)+bird*1.7);
       a+=(a>0.?-1.:1.)*flap*.32;
     }
